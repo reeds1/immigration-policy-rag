@@ -1,0 +1,25 @@
+# Generated data: raw downloads, chunks, indexes, vectors (rebuild with the scripts; see README)
+data/
+
+# Colab upload bundle (built from data/processed/chunks.jsonl)
+colab/*.zip
+
+# Project proposal (kept out of the public repo)
+*Project Proposal*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Secrets / local config
+.env
+.env.*
+.claude/settings.local.json
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

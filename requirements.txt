@@ -1,0 +1,5 @@
+requests>=2.31
+numpy>=1.26
+torch>=2.2
+sentence-transformers>=3.0
+qdrant-client>=1.10,<1.21   # keep in step with the Qdrant server image in docker-compose.yml

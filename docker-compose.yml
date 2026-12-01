@@ -1,0 +1,18 @@
+# Qdrant vector database for the immigration RAG.
+#   docker compose up -d qdrant          # start (data persists in data/index/qdrant_server)
+#   export QDRANT_URL=http://localhost:6333
+#   python3 -m index.build_vectors --stage load   # (re)load vectors into the server
+#   docker compose down                  # stop
+# Ports are bound to 127.0.0.1 only, so the database is not reachable from the network.
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.3   # keep in step with qdrant-client 1.20.x
+    container_name: immigration-rag-qdrant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6333:6333"   # REST
+      - "127.0.0.1:6334:6334"   # gRPC
+    volumes:
+      - ./data/index/qdrant_server:/qdrant/storage
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
