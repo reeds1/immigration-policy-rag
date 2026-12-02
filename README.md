@@ -46,7 +46,34 @@ rag/       retrieve.py         query expansion -> BM25 + vectors -> RRF -> cross
 Each block handed to the LLM carries a status label, e.g.
 `[Proposed Rule · published 2026-08-25 · NOT IN FORCE (proposal) · FR doc 2026-17324]`.
 
-## Setup
+## Get the data (no re-ingesting or re-embedding)
+
+`data/` is not in git. A prebuilt snapshot — status index, BM25 index, chunks and
+bge-m3 vectors from one consistent build — is attached to the
+[Releases](https://github.com/reeds1/immigration-policy-rag/releases) page as
+`data_snapshot_<date>.zip` (~215 MB).
+
+```bash
+git clone git@github.com:reeds1/immigration-policy-rag.git && cd immigration-policy-rag
+pip install -r requirements.txt
+unzip data_snapshot_2026-11-30.zip                 # creates data/ in the repo root
+shasum -a 256 -c data/SNAPSHOT_SHA256SUMS          # all lines should say OK
+docker compose up -d qdrant
+export QDRANT_URL=http://localhost:6333
+python -m index.build_vectors --stage load         # ~30 s, loads the vectors into Qdrant
+python -m rag.retrieve "Can my wife work if I'm on H-1B?" --show-prompt
+```
+
+The first query downloads bge-m3 (~2.3 GB, to embed the question) and the
+MiniLM reranker. `data/SNAPSHOT.json` records the data dates and the code commit
+the snapshot was built with.
+
+Use the snapshot as is: vectors are matched to chunks by `chunk_id`, so re-running
+`process.chunk` locally makes them unusable until they are re-embedded.
+Maintainers build a new snapshot with `python -m scripts.make_data_bundle`
+(-> `dist/`), which refuses to package mismatched files.
+
+## Setup (rebuild everything from source)
 
 Python 3.11+.
 
@@ -118,7 +145,8 @@ process/     status index + chunking
 index/       BM25, vector index, canonical legal terms
 rag/         hybrid retrieval, query expansion
 colab/       notebook for GPU embedding
-data/        generated, not in git
+scripts/     data snapshot packaging
+data/        generated, not in git (see "Get the data")
 ```
 
 This project provides information from official sources; it is not legal advice.

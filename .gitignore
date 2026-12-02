@@ -23,3 +23,6 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# Data snapshots for sharing (upload as a GitHub Release asset)
+dist/
