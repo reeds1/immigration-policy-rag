@@ -15,6 +15,7 @@ The script refuses to package if they disagree.
 
 Usage:
   python -m scripts.make_data_bundle            # -> dist/data_snapshot_<date>.zip
+  python -m scripts.make_data_bundle --suffix r2   # same data date, rebuilt -> ..._<date>-r2.zip
 """
 
 from __future__ import annotations
@@ -79,6 +80,10 @@ def check_consistency() -> dict:
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--suffix", default="", help="added to the zip name, e.g. r2 for a rebuild of the same data date")
+    args = ap.parse_args()
     counts = check_consistency()
     fr = json.loads((DATA / "raw" / "federal_register" / "manifest.json").read_text())
     ecfr = json.loads((DATA / "raw" / "ecfr" / "manifest.json").read_text())
@@ -103,7 +108,7 @@ def main() -> None:
     (DATA / "SNAPSHOT_SHA256SUMS").write_text("".join(f"{h}  {p}\n" for p, h in sums.items()))
 
     DIST.mkdir(exist_ok=True)
-    out = DIST / f"data_snapshot_{snapshot_date}.zip"
+    out = DIST / f"data_snapshot_{snapshot_date}{'-' + args.suffix if args.suffix else ''}.zip"
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for f in files + [DATA / "SNAPSHOT.json", DATA / "SNAPSHOT_SHA256SUMS"]:
             # .npy float16 barely compresses; store it to save time

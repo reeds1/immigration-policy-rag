@@ -41,15 +41,19 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import sqlite3
+import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from ingest.common import PROJECT_ROOT, RAW_DIR
-from index.bm25 import BM25Index, Hit
+from index.bm25 import BM25Index, Hit, line_cite_fields
 from .query_expansion import expand_query
+
+log = logging.getLogger(__name__)
 
 STRUCTURE_DB = PROJECT_ROOT / "data" / "structure.db"
 DEFAULT_STATUSES = ["current", "proposed", "pending", "pending_publication"]
@@ -59,6 +63,11 @@ DEFAULT_RERANKER = os.environ.get("RERANKER", "cross-encoder/ms-marco-MiniLM-L-6
 LOW_RELEVANCE_PENALTY = 2.0   # subtracted from the reranker logit
 ANALYSIS_PENALTY = 0.75
 MAX_PER_DOC_FINAL = 3
+# Candidates per document before reranking. 5 was too few for very long rules: the 2024 fee
+# rule has 711 chunks, 60 of them about H-1B fees; its 5 slots went to discussion paragraphs
+# and the one with the actual amounts ($780, BM25 rank 20) never reached the reranker.
+# The final answer still gets at most MAX_PER_DOC_FINAL chunks per document.
+CANDIDATES_PER_DOC = int(os.environ.get("CANDIDATES_PER_DOC", "10"))
 ECFR_CHANNEL_K = 10        # extra eCFR-only candidates per retriever
 MIN_ECFR_BLOCKS = 2        # reserved eCFR slots in the final top-k ...
 ECFR_MIN_RERANK = -5.0     # ... only if the reranker logit is at least this
@@ -80,6 +89,7 @@ class Block:
     role: str = "retrieved"          # retrieved | replaces | corrects | amends_ecfr | corrected_original
     because_of: str | None = None    # doc_id whose status triggered this expansion
     scores: dict = field(default_factory=dict)
+    cites: list = field(default_factory=list)   # eCFR: every paragraph citation in text, in order
 
 
 @dataclass
@@ -100,7 +110,9 @@ class RetrievalResult:
             "",
         ]
         for i, b in enumerate(self.blocks, 1):
-            role = "" if b.role == "retrieved" else f" ({ROLE_TEXT[b.role]} {b.because_of})"
+            role = ("" if b.role == "retrieved" else
+                    " (history: an older rule, for context only)" if b.role == "history" else
+                    f" ({ROLE_TEXT.get(b.role, b.role)} {b.because_of})")
             lines.append(f"[{i}] {b.label}{role}")
             lines.append(f"    {b.title}" + (f" › {b.heading}" if b.heading else ""))
             if b.url:
@@ -147,6 +159,67 @@ class Structure:
         return [x for x in (r[0] or "").split(",") if x] if r else []
 
 
+def _cfr_tokens(cite: str) -> tuple[str, list[str]]:
+    """'8 CFR 214.2(h)(8)(iii)(D)(2)' -> ('8 CFR 214.2', ['h', '8', 'iii', 'D', '2'])"""
+    head = cite.split("(", 1)[0]
+    return head, re.findall(r"\(([^()]+)\)", cite[len(head):])
+
+
+def cite_range(cites: list[str]) -> str | None:
+    """'8 CFR 214.2(h)(8)(iii)(D)(2)' .. '(D)(3)' -> '8 CFR 214.2(h)(8)(iii)(D)(2) to (D)(3)'.
+
+    The first citation stays first and unbroken (answer.py parses the label up to the first space).
+    """
+    if not cites:
+        return None
+    first, last = cites[0], cites[-1]
+    if first == last:
+        return first
+    h1, t1 = _cfr_tokens(first)
+    h2, t2 = _cfr_tokens(last)
+    if h1 != h2:
+        return f"{first} to {last}"
+    if len(t1) != len(t2):  # different depths: a shortened end would be ambiguous
+        return f"{first} to {h2.replace('8 CFR ', '')}" + "".join(f"({t})" for t in t2)
+    i = 0
+    while i < len(t1) - 1 and t1[i] == t2[i]:
+        i += 1
+    return f"{first} to " + "".join(f"({t})" for t in t2[i:])
+
+
+def annotate_lines(text: str, line_cites: list[str], starts_mid: bool = False) -> tuple[str, list[str]]:
+    """Prefix each eCFR paragraph with its full citation so the LLM can cite the exact paragraph.
+
+    Display only: the embedded text is unchanged. Lines that continue the previous
+    paragraph get no prefix. Falls back to the plain text if lines and citations disagree.
+    """
+    lines = text.split("\n")
+    if len(lines) != len(line_cites):
+        log.debug("annotate_lines: %d lines but %d citations, showing plain text", len(lines), len(line_cites))
+        return text, list(dict.fromkeys(line_cites))
+    out, prev = [], None
+    for i, (line, cite) in enumerate(zip(lines, line_cites)):
+        short = cite.replace("8 CFR ", "§")
+        if i == 0 and starts_mid:
+            out.append(f"{short} (continued): {line}")
+        elif cite != prev:
+            out.append(f"{short}: {line}")
+        else:
+            out.append(line)
+        prev = cite
+    return "\n".join(out), list(dict.fromkeys(line_cites))
+
+
+def kept_cites(text: str, cites: list[str]) -> list[str]:
+    """Citations whose paragraph prefix ("§214.2(h)(8): ") is still in an annotated, possibly trimmed text."""
+    return [c for i, c in enumerate(cites)
+            if (i == 0) or f"{c.replace('8 CFR ', '§')}:" in text or f"{c.replace('8 CFR ', '§')} (continued):" in text]
+
+
+COURT_REVIEW_RE = re.compile(r"Court-order notice ([\w-]+) \(")
+PARTLY_REPLACED_RE = re.compile(r"were later replaced by ([\w\-, ]+?)\.(?:\s|$)")
+
+
 def status_label(d: dict, citation: str | None = None) -> str:
     """Short, unambiguous status label repeated to the LLM for every block."""
     if d["source"] == "ecfr":
@@ -157,7 +230,8 @@ def status_label(d: dict, citation: str | None = None) -> str:
         return base
     st = d["status"]
     status_txt = {
-        "current": "IN EFFECT" if d["doc_type"] == "Rule" else "current",
+        "current": ("COURT-ORDER NOTICE" if "Court-order notice (" in (d.get("status_reason") or "")
+                    else "IN EFFECT" if d["doc_type"] == "Rule" else "current"),
         "proposed": "NOT IN FORCE (proposal)",
         "pending": f"PUBLISHED, NOT YET EFFECTIVE (effective {d.get('effective_date')})",
         "superseded": f"SUPERSEDED by {d.get('superseded_by')}",
@@ -168,6 +242,12 @@ def status_label(d: dict, citation: str | None = None) -> str:
     if d.get("effective_date") and st in ("current", "pending"):
         bits.append(f"effective {d['effective_date']}")
     bits.append(status_txt)
+    court = COURT_REVIEW_RE.search(d.get("status_reason") or "") if st == "current" else None
+    if court:
+        bits.append(f"COURT ORDER reported in {court.group(1)}")
+    partly = PARTLY_REPLACED_RE.search(d.get("status_reason") or "") if st == "current" else None
+    if partly:
+        bits.append(f"PARTLY REPLACED by {partly.group(1)}")
     if d.get("correction_of"):
         bits.append(f"correction of {d['correction_of']}")
     bits.append(f"FR doc {d['doc_id']}")
@@ -202,6 +282,9 @@ class Retriever:
         self.reranker_name = reranker
         self._reranker = None
         self.device = device
+        # query -> (search query, added terms); None = the rule table in query_expansion.
+        # Answerer sets an LLM rewriter (rag/query_rewrite.py) when an LLM is available.
+        self.rewriter = None
 
     # ---------------------------------------------------------------- pieces
     def reranker(self):
@@ -272,7 +355,7 @@ class Retriever:
     def _row_to_hit(r) -> Hit:
         return Hit(r["chunk_id"], r["doc_id"], 0.0, r["s"], r["chunk_kind"], r["doc_type"], r["status"],
                    r["relevance"], r["publication_date"], r["title"], r["heading"], r["cfr_citation"], r["url"],
-                   r["body"])
+                   r["body"], *line_cite_fields(r))
 
     def block(self, h: Hit, role: str = "retrieved", because_of: str | None = None, **scores) -> Block:
         d = self.structure.doc(h.doc_id) or {"source": "?", "doc_type": h.doc_type, "status": h.status,
@@ -280,8 +363,12 @@ class Retriever:
         heading = h.heading or ""
         if h.title and heading.startswith(h.title):  # eCFR heading paths repeat the section title
             heading = heading[len(h.title):].lstrip(" ›")
-        return Block(h.chunk_id, h.doc_id, status_label(d, h.cfr_citation), h.title, heading, h.text, h.url,
-                     d["status"], role, because_of, scores)
+        text, cites, citation = h.text, [], h.cfr_citation
+        if h.line_cites:
+            text, cites = annotate_lines(h.text, h.line_cites, h.starts_mid_para)
+            citation = cite_range(cites) or citation
+        return Block(h.chunk_id, h.doc_id, status_label(d, citation), h.title, heading, text, h.url,
+                     d["status"], role, because_of, scores, cites)
 
     # ---------------------------------------------------------------- main
     def retrieve(self, query: str, k: int = 8, n_candidates: int = 50, method: str = "hybrid_rerank",
@@ -290,29 +377,40 @@ class Retriever:
                  min_ecfr: int = MIN_ECFR_BLOCKS) -> RetrievalResult:
         t = {"start": time.time()}
         statuses = statuses or (DEFAULT_STATUSES + (["superseded", "withdrawn"] if include_superseded else []))
-        filt = dict(statuses=statuses, max_per_doc=5)
-        q_exp, added = expand_query(query) if expand_terms else (query, [])
+        filt = dict(statuses=statuses, max_per_doc=CANDIDATES_PER_DOC)
+        q_exp, added = (self.rewriter or expand_query)(query) if expand_terms else (query, [])
+        t["rewrite"] = time.time()
 
-        bm = self.bm25.search(q_exp, k=n_candidates, **filt) if method != "vector" else []
-        ecfr_bm = (self.bm25.search(q_exp, k=ECFR_CHANNEL_K, sources=["ecfr"], statuses=statuses)
-                   if ecfr_channel and method != "vector" else [])
+        # Rewriters with `separate = True` (the LLM rewriter) are searched as a second query and
+        # fused by RRF, so the original question keeps its own ranking and a rewrite that drifts
+        # cannot push out what the user asked about. The rule table is appended to the query.
+        rewrite_q = " ".join(added) if added and getattr(self.rewriter, "separate", False) else None
+        base_q = getattr(self.rewriter, "base", None)
+        queries = [base_q(query) if base_q else query, rewrite_q] if rewrite_q else [q_exp]
+        bms, ecfr_bms, vecs, ecfr_vecs = [], [], [], []
+        for q in queries:
+            if method != "vector":
+                bms.append(self.bm25.search(q, k=n_candidates, **filt))
+                if ecfr_channel:
+                    ecfr_bms.append(self.bm25.search(q, k=ECFR_CHANNEL_K, sources=["ecfr"], statuses=statuses))
         t["bm25"] = time.time()
         use_vec = method != "bm25" and self.vectors
-        qv = self.vectors.embed_query(q_exp) if use_vec else None
-        vec = self.vectors.search(q_exp, k=n_candidates, vector=qv, **filt) if use_vec else []
-        ecfr_vec = (self.vectors.search(q_exp, k=ECFR_CHANNEL_K, sources=["ecfr"], statuses=statuses, vector=qv)
-                    if use_vec and ecfr_channel else [])
+        for q in queries if use_vec else []:
+            qv = self.vectors.embed_query(q)
+            vecs.append(self.vectors.search(q, k=n_candidates, vector=qv, **filt))
+            if ecfr_channel:
+                ecfr_vecs.append(self.vectors.search(q, k=ECFR_CHANNEL_K, sources=["ecfr"], statuses=statuses,
+                                                     vector=qv))
         t["vector"] = time.time()
 
-        if method == "bm25":
-            ranked = [(h, h.score, {}) for h in bm]
-            ecfr_ranked = [(h, h.score, {}) for h in ecfr_bm]
-        elif method == "vector":
-            ranked = [(h, h.score, {}) for h in vec]
-            ecfr_ranked = [(h, h.score, {}) for h in ecfr_vec]
+        if len(queries) == 1 and method in ("bm25", "vector"):
+            one = bms[0] if method == "bm25" else vecs[0]
+            ecfr_one = (ecfr_bms or ecfr_vecs or [[]])[0]
+            ranked = [(h, h.score, {}) for h in one]
+            ecfr_ranked = [(h, h.score, {}) for h in ecfr_one]
         else:
-            ranked = self.rrf([(bm, 1.0), (vec, 1.0)])
-            ecfr_ranked = self.rrf([(ecfr_bm, 1.0), (ecfr_vec, 1.0)])
+            ranked = self.rrf([(l, 1.0) for l in bms + vecs])
+            ecfr_ranked = self.rrf([(l, 1.0) for l in ecfr_bms + ecfr_vecs])
         t["fuse"] = time.time()
 
         if method == "hybrid_rerank" and self.reranker_name:
@@ -341,7 +439,7 @@ class Retriever:
 
         timelines = self.expand(blocks, query) if expand else []
         t["expand"] = time.time()
-        keys = ["bm25", "vector", "fuse", "rerank", "expand"]
+        keys = ["rewrite", "bm25", "vector", "fuse", "rerank", "expand"]
         prev, timings = t["start"], {}
         for kk in keys:
             timings[kk] = round((t[kk] - prev) * 1000)

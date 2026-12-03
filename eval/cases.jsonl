@@ -1,0 +1,10 @@
+{"id": "h1b-new-fee", "question": "Is it true H-1B petitions now carry a new fee?", "expect_status": {"2026-17324": "proposed", "2020-16389": "superseded"}, "verdict_in": ["NOT YET IN EFFECT", "PARTLY TRUE"], "answer_must_not_start": ["yes"], "expect_docs": ["2026-17324"]}
+{"id": "fee-schedule-2020", "question": "Is it true the 2020 USCIS fee schedule rule is in effect?", "expect_status": {"2020-16389": "superseded", "2024-01427": "current"}, "verdict_in": ["OUTDATED", "FALSE"], "answer_must_not_start": ["yes"]}
+{"id": "h1b-petition-fee", "question": "How much is the USCIS filing fee for an H-1B petition?", "expect_status": {"2024-01427": "current", "2020-16389": "superseded"}, "expect_text": ["$780"]}
+{"id": "h1b-layoff", "question": "Do I have to leave the country right away if I get laid off from my H-1B job?", "expect_status": {"2016-27540": "current", "2026-18631": "proposed"}, "expect_docs": ["2016-27540"]}
+{"id": "h4-ead", "question": "Can my wife work if I'm on H-1B?", "expect_status": {}, "expect_docs": ["2015-04042"]}
+{"id": "zh-layoff", "question": "我是H-1B，被裁员了需要马上离开美国吗？", "expect_docs": ["2016-27540"], "expect_text": ["60 consecutive days"]}
+{"id": "zh-h4", "question": "H-1B的配偶可以在美国工作吗？", "expect_docs": ["2015-04042"]}
+{"id": "ead-auto-extension", "question": "If I file to renew my work permit, is it automatically extended?", "expect_docs": ["2026-20955"]}
+{"id": "f1-after-program", "question": "How long can I stay in the US after my F-1 program ends?", "expect_text": ["60 days"]}
+{"id": "zh-f1-after-program", "question": "F-1学生毕业后可以在美国停留多久？", "expect_text": ["60 days"]}

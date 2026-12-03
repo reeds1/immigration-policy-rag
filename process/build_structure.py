@@ -38,6 +38,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 import sqlite3
@@ -98,6 +99,22 @@ SECTION_MARK_RE = re.compile(r"(?:§§?|Sec\.|Secs\.)\s*((?:\d{1,4}[a-z]?\.\d{1,
 FINAL_ACTION_RE = re.compile(r"final rule|interim rule|interim final|temporary rule|direct final", re.I)
 INTERIM_RE = re.compile(r"interim|temporary", re.I)
 WITHDRAW_RE = re.compile(r"withdraw", re.I)
+# "Notification of preliminary injunction.", "Notification of vacatur." ...: typed "Rule" by the API but
+# they change no regulation text; they report a court order about an earlier rule of the same RIN.
+COURT_NOTICE_RE = re.compile(r"injunction|vacatur|vacated|court order|notification of (?:a )?(?:court|judicial)", re.I)
+
+# AMDPAR instructions that replace or remove a whole part / section (not just some paragraphs):
+#   "Part 106 is revised and republished to read as follows:"   "Section 103.7 is revised to read ..."
+#   "Revise and republish part 106"   "Remove and reserve § 214.15"
+_SEC = r"(\d{1,4}[a-z]?\.\d{1,4}[a-z]?)(?![\d(]|\s*\()"
+REPLACE_PATTERNS = [
+    # (?<!for ): "The authority citation for part 214 is revised" changes only the authority line
+    ("part", re.compile(r"(?<!for )\bpart (\d{1,4}[a-z]?) is (?:hereby )?(?:revised|removed)", re.I)),
+    ("part", re.compile(r"\b(?:revise|remove)(?: and (?:republish|reserve))? part (\d{1,4}[a-z]?)\b", re.I)),
+    ("section", re.compile(r"(?:§|\bsection)\s*" + _SEC + r" is (?:hereby )?(?:revised|removed)", re.I)),
+    ("section", re.compile(r"\b(?:revise|remove)(?: and (?:republish|reserve))? (?:§|section)\s*" + _SEC, re.I)),
+]
+OVERRIDES_CSV = Path(__file__).resolve().parent / "status_overrides.csv"
 
 
 # --------------------------------------------------------------------------- helpers
@@ -118,8 +135,12 @@ def correction_target(d: dict) -> str | None:
     return m.group(1) if m else None
 
 
+def is_court_notice(d: dict) -> bool:
+    return bool(COURT_NOTICE_RE.search(d.get("action") or ""))
+
+
 def is_final_rule(d: dict) -> bool:
-    return (d["type"] == "Rule" and not correction_target(d)
+    return (d["type"] == "Rule" and not correction_target(d) and not is_court_notice(d)
             and not re.search(r"correction", d.get("action") or "", re.I))
 
 
@@ -156,6 +177,93 @@ def links_from_xml(path: Path, valid_parts: set[str]) -> list[tuple[str, str | N
     return out
 
 
+def replacements_from_xml(path: Path) -> set[tuple[str, str]]:
+    """{("part", "106"), ("section", "103.7"), ...} that this rule replaces or removes as a whole."""
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError:
+        return set()
+    out = set()
+    for rt in root.iter("REGTEXT"):
+        if rt.get("TITLE") != "8":
+            continue
+        for amd in rt.iter("AMDPAR"):
+            text = " ".join("".join(amd.itertext()).split())
+            for kind, rx in REPLACE_PATTERNS:
+                out.update((kind, m.group(1)) for m in rx.finditer(text))
+    return out
+
+
+def supersede_by_cfr(fr_docs: dict[str, dict], st: dict[str, dict], footprints: dict[str, set],
+                     replaces: dict[str, set], today: str, never_effective: set[str] = frozenset(),
+                     skip: set[str] = frozenset()) -> dict[str, list[str]]:
+    """A final rule whose 8 CFR text was all replaced by later final rules in effect is superseded.
+
+    Rules in different rulemakings (different RINs) are invisible to the RIN rules: e.g.
+    the 2020 fee rule (RIN 1615-AC18) set part 106, which the 2024 fee rule (RIN 1615-AC68)
+    "revised and republished". footprint = sections/parts a rule's REGTEXT touched;
+    replaced = parts/sections a later rule revised or removed as a whole. Partial
+    overlaps only get a note. Rules that never took effect (court-enjoined, see
+    status_overrides.csv) replace nothing; docs in `skip` keep their status.
+    Returns {doc_id: [replacing doc_ids]} for partial overlaps (for the audit).
+    """
+    later_rules = sorted(
+        (d for d in fr_docs.values()
+         if is_final_rule(d) and replaces.get(d["document_number"]) and d["document_number"] not in never_effective
+         and (d.get("effective_on") or d.get("publication_date") or "") <= today
+         and st[d["document_number"]]["status"] != "withdrawn"),
+        key=lambda d: d.get("publication_date") or "")
+    partial: dict[str, list[str]] = {}
+    for num, d in fr_docs.items():
+        fp = footprints.get(num)
+        if not fp or not is_final_rule(d) or st[num]["status"] != "current" or num in skip:
+            continue
+        pub = d.get("publication_date") or ""
+        covered, by = set(), []
+        for b in later_rules:
+            if (b.get("publication_date") or "") <= pub:
+                continue
+            rep_ = replaces[b["document_number"]]
+            hit = {x for x in fp - covered
+                   if (x[0] == "section" and (("section", x[1]) in rep_ or ("part", x[1].split(".")[0]) in rep_))
+                   or (x[0] == "part" and ("part", x[1]) in rep_)}
+            if hit:
+                covered |= hit
+                by.append(b["document_number"])
+        if not by:
+            continue
+        if covered == fp:
+            last = by[-1]
+            st[num] = {"status": "superseded",
+                       "status_reason": f"All of its 8 CFR text was later replaced by {', '.join(by)} "
+                                        f"(last: {last}, {fr_docs[last].get('publication_date')}).",
+                       "superseded_by": last}
+        else:
+            part_txt = ", ".join(sorted(x[1] for x in covered))
+            st[num]["status_reason"] += f" Parts of its 8 CFR text ({part_txt}) were later replaced by {', '.join(by)}."
+            partial[num] = by
+    return partial
+
+
+def load_overrides(path: Path | None = OVERRIDES_CSV) -> dict[str, dict]:
+    """Hand-curated statuses (court injunctions, vacaturs) that no Federal Register metadata records."""
+    if path is None or not path.exists():
+        return {}
+    with path.open(encoding="utf-8") as f:
+        return {row["doc_id"]: row for row in csv.DictReader(f)}
+
+
+def apply_overrides(st: dict[str, dict], overrides: dict[str, dict]) -> int:
+    n = 0
+    for num, row in overrides.items():
+        if num in st:
+            st[num] = {"status": row["status"],
+                       "status_reason": f"{row['reason']} [manual status; source: {row['source']}]",
+                       "superseded_by": row.get("superseded_by") or None}
+            n += 1
+    return n
+
+
 def links_from_text(path: Path, valid_parts: set[str]) -> list[tuple[str, str, str, None]]:
     """Weak fallback for docs without XML: § mentions in the plain text."""
     if not path.exists():
@@ -171,13 +279,22 @@ def links_from_text(path: Path, valid_parts: set[str]) -> list[tuple[str, str, s
 
 # --------------------------------------------------------------------------- status
 
-def assign_statuses(fr_docs: dict[str, dict], rins: dict[str, list[str]], today: str) -> dict[str, dict]:
-    """Return {doc_id: {status, status_reason, superseded_by}} for FR documents."""
+def assign_statuses(fr_docs: dict[str, dict], rins: dict[str, list[str]], today: str,
+                    footprints: dict[str, set] | None = None, replaces: dict[str, set] | None = None,
+                    overrides: Path | None = OVERRIDES_CSV) -> dict[str, dict]:
+    """Return {doc_id: {status, status_reason, superseded_by}} for FR documents.
+
+    Order: type/date -> same-RIN rules (proposal finalized, interim replaced) -> CFR-text
+    replacement across rulemakings -> manual overrides -> corrections inherit their target.
+    """
     st: dict[str, dict] = {}
     for num, d in fr_docs.items():
         t = d["type"]
         if correction_target(d):
             st[num] = {"status": "current", "status_reason": f"Correction of {correction_target(d)}.", "superseded_by": None}
+        elif is_court_notice(d):
+            st[num] = {"status": "current", "status_reason": f"Court-order notice ({d.get('action')}); changes no regulation text.",
+                       "superseded_by": None}
         elif is_withdrawal(d):
             st[num] = {"status": "current", "status_reason": f"Withdrawal notice ({d.get('action')}).", "superseded_by": None}
         elif t == "Proposed Rule":
@@ -223,6 +340,21 @@ def assign_statuses(fr_docs: dict[str, dict], rins: dict[str, list[str]], today:
                                "status_reason": f"Interim/temporary rule replaced by final rule {fin['document_number']} ({fin['publication_date']}).",
                                "superseded_by": fin["document_number"]}
 
+    for rin, group in by_rin.items():
+        for n_ in (x for x in group if is_court_notice(x)):
+            for d in group:
+                num = d["document_number"]
+                if (is_final_rule(d) and (d.get("publication_date") or "") < (n_.get("publication_date") or "")
+                        and st[num]["status"] == "current"):
+                    st[num]["status_reason"] += (f" Court-order notice {n_['document_number']} ({n_.get('action')}) "
+                                                 f"concerns this rulemaking; review its status.")
+
+    manual = load_overrides(overrides)
+    if footprints is not None and replaces is not None:
+        never = {n for n, r in manual.items() if (r.get("took_effect") or "").strip().lower() == "no"}
+        supersede_by_cfr(fr_docs, st, footprints, replaces, today, never_effective=never, skip=set(manual))
+    apply_overrides(st, manual)
+
     # A correction has no legal force of its own: it inherits the status of the
     # document it corrects (a correction to a proposal is still only a proposal).
     for num, d in fr_docs.items():
@@ -233,6 +365,24 @@ def assign_statuses(fr_docs: dict[str, dict], rins: dict[str, list[str]], today:
                        "status_reason": f"Correction of {target} ({t['status']}: {t['status_reason']})",
                        "superseded_by": t["superseded_by"]}
     return st
+
+
+def cfr_footprints(fr_docs: dict[str, dict], valid_parts: set[str]) -> tuple[dict[str, set], dict[str, set]]:
+    """Per FR doc with XML: the 8 CFR sections/parts its REGTEXT touches, and those it replaces whole."""
+    footprints, replaces = {}, {}
+    for num in fr_docs:
+        xml_path = FR_DIR / "xml" / f"{num}.xml"
+        if not xml_path.exists():
+            continue
+        fp = set()
+        for part, sec, src, _ in links_from_xml(xml_path, valid_parts):
+            fp.add(("section", sec) if sec else ("part", part))
+        if fp:
+            footprints[num] = fp
+        rep_ = replacements_from_xml(xml_path)
+        if rep_:
+            replaces[num] = rep_
+    return footprints, replaces
 
 
 # --------------------------------------------------------------------------- main
@@ -255,7 +405,8 @@ def main() -> None:
     fr_rows = read_jsonl(FR_DIR / "documents.jsonl")
     fr_docs = {d["document_number"]: d for d in fr_rows}
     rins = {num: d.get("regulation_id_numbers") or [] for num, d in fr_docs.items()}
-    statuses = assign_statuses(fr_docs, rins, args.today)
+    footprints, replaces = cfr_footprints(fr_docs, valid_parts)
+    statuses = assign_statuses(fr_docs, rins, args.today, footprints, replaces)
 
     con = sqlite3.connect(args.db)
     con.executescript(SCHEMA)

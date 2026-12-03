@@ -618,27 +618,34 @@ def ecfr_chunks(sec: dict, bld: Builder) -> None:
     # that chunk starts at (c)(8).
     if sec["word_count"] <= MAX_WORDS:
         cites = list(dict.fromkeys([f"8 CFR {section}"] + [c for g in groups for c, _ in g["paras"]]))
+        # line_cites[i] = full citation of line i of the chunk text (display only: not part of
+        # embed_text, so adding it does not invalidate the vectors)
+        line_cites = [c for g in groups for c, _ in g["paras"]] if lines else []
         bld.add("ecfr", "\n".join(lines) or sec["heading"], base_hp, [section],
-                cfr_citation=f"8 CFR {section}", cfr_citations=cites)
+                cfr_citation=f"8 CFR {section}", cfr_citations=cites, line_cites=line_cites)
         return
 
     for g in groups:
-        cur, cites = [], []
+        cur, cites, line_cites = [], [], []
         flat = []
         for cite, p in g["paras"]:
-            for piece in split_long(p):
-                flat.append((cite, piece))
-        for cite, p in flat:
+            for j, piece in enumerate(split_long(p)):
+                flat.append((cite, piece, j > 0))
+        mid = False  # chunk starts inside a paragraph that split_long cut
+        for cite, p, cont in flat:
             if cur and wc("\n".join(cur + [p])) > TARGET_WORDS:
                 bld.add("ecfr", "\n".join(cur), base_hp + [g["label"]], [section],
-                        cfr_citation=cites[0], cfr_citations=cites)
-                cur, cites = [], []
+                        cfr_citation=cites[0], cfr_citations=cites, line_cites=line_cites, starts_mid_para=mid)
+                cur, cites, line_cites = [], [], []
+            if not cur:
+                mid = cont
             if cite not in cites:
                 cites.append(cite)
             cur.append(p)
+            line_cites.append(cite)
         if cur:
             bld.add("ecfr", "\n".join(cur), base_hp + [g["label"]], [section],
-                    cfr_citation=cites[0], cfr_citations=cites)
+                    cfr_citation=cites[0], cfr_citations=cites, line_cites=line_cites, starts_mid_para=mid)
 
 
 # ============================================================ main
