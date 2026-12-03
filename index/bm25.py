@@ -65,6 +65,15 @@ class Hit:
     cfr_citation: str | None
     url: str | None
     text: str = field(repr=False)
+    line_cites: list[str] | None = field(default=None, repr=False)  # eCFR: citation per line of text
+    starts_mid_para: bool = False
+
+
+def line_cite_fields(r) -> tuple[list[str] | None, bool]:
+    """(line_cites, starts_mid_para) from a chunks row; tolerates an index built before these columns."""
+    keys = r.keys()
+    lc = json.loads(r["line_cites"]) if "line_cites" in keys and r["line_cites"] else None
+    return lc, bool(r["starts_mid_para"]) if "starts_mid_para" in keys else False
 
 
 def build_match(query: str) -> tuple[str, list[str], list[str]]:
@@ -141,7 +150,7 @@ class BM25Index:
                 score *= EXACT_CITATION_FACTOR  # this eCFR chunk contains the cited paragraph
             hits.append(Hit(r["chunk_id"], r["doc_id"], score, r["s"], r["chunk_kind"], r["doc_type"], r["status"],
                             r["relevance"], r["publication_date"], r["title"], r["heading"], r["cfr_citation"],
-                            r["url"], r["body"]))
+                            r["url"], r["body"], *line_cite_fields(r)))
         hits.sort(key=lambda h: h.score, reverse=True)
         if max_per_doc:
             per: dict[str, int] = {}

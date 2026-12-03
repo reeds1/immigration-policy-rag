@@ -16,6 +16,31 @@ import time
 from index import build_vectors as bv
 
 
+def sync_status(url: str) -> int:
+    """Copy document statuses from data/structure.db into the point payloads.
+
+    A new data snapshot can change statuses (e.g. a rule found superseded) without
+    changing any vector, so a matching point count is not enough.
+    """
+    import sqlite3
+    from qdrant_client import QdrantClient, models
+    from process.build_structure import DB_PATH
+    con = sqlite3.connect(DB_PATH)
+    statuses = dict(con.execute("SELECT doc_id, status FROM documents WHERE source != 'ecfr'"))
+    con.close()
+    client = QdrantClient(url=url, timeout=60)
+    changed = 0
+    for doc_id, status in statuses.items():
+        doc = models.FieldCondition(key="doc_id", match=models.MatchValue(value=doc_id))
+        stale = models.FieldCondition(key="status", match=models.MatchExcept(**{"except": [status]}))
+        if client.count(bv.COLLECTION, count_filter=models.Filter(must=[doc, stale])).count:
+            client.set_payload(bv.COLLECTION, payload={"status": status}, points=models.Filter(must=[doc]))
+            changed += 1
+    client.close()
+    print(f"statuses synced: {changed} document(s) updated")
+    return changed
+
+
 def main() -> None:
     url = os.environ.get("QDRANT_URL")
     if not url:
@@ -38,6 +63,7 @@ def main() -> None:
     client.close()
     if have == n_chunks:
         print(f"Qdrant already holds {have} points")
+        sync_status(url)
         return
     print(f"Qdrant holds {have} points, chunks.jsonl has {n_chunks}: loading vectors ...")
     bv.load_qdrant(bv.load_chunks(None), url)

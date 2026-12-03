@@ -67,7 +67,8 @@ def show_sources(sources: list[dict], cited: list[int]) -> None:
             star = "**" if s["n"] in cited else ""
             title = f"[{s['title']}]({s['url']})" if s.get("url") else s["title"]
             badge = STATUS_BADGE.get(s["status"], f":gray-badge[{s['status']}]")
-            extra = f" · added: {s['role'].replace('_', ' ')} {s['because_of']}" if s["role"] != "retrieved" else ""
+            extra = ("" if s["role"] == "retrieved" else " · added: older rule, for context" if s["role"] == "history"
+                     else f" · added: {s['role'].replace('_', ' ')} {s['because_of']}")
             st.markdown(f"{star}[{s['n']}]{star} {title} {badge}")
             st.caption(s["label"] + extra)
 
@@ -143,12 +144,16 @@ if prompt:
         box.markdown(final["answer"])  # cleaned version: citations repaired, stray verdict line removed
         if final.get("verdict"):
             st.markdown(f"**Verdict:** {VERDICT_BADGE.get(final['verdict'], final['verdict'])}")
+            st.caption(f"Decided in code from the status of sources {final['verdict_basis']['supports']}: "
+                       f"{final['verdict_basis']['reason']}.")
 
         show_sources(final["sources"], final["cited"])
         t = final["timings_ms"]
         meta = f"{final['model']} · retrieval {t['total'] - t['llm']} ms · generation {t['llm']} ms · {final['method']}"
         if final["invalid_citations"]:
             meta += f" · ⚠️ cites missing sources {final['invalid_citations']}"
+        if final.get("expanded_terms"):
+            meta += f" · searched also for: {', '.join(final['expanded_terms'][:6])}"
         st.caption(meta)
 
     content = final["answer"]

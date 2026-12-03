@@ -21,7 +21,7 @@ import sqlite3
 from pathlib import Path
 
 from ingest.common import PROJECT_ROOT
-from .bm25 import ANALYSIS_FACTOR, DB_PATH as BM25_DB, LOW_RELEVANCE_FACTOR, Hit
+from .bm25 import line_cite_fields, ANALYSIS_FACTOR, DB_PATH as BM25_DB, LOW_RELEVANCE_FACTOR, Hit
 from .build_vectors import COLLECTION, QDRANT_PATH, load_model, make_client, pick_device
 
 
@@ -75,7 +75,7 @@ class VectorIndex:
             return []
         ids = [p.payload["chunk_id"] for p in res]
         rows = {r["chunk_id"]: r for r in self.db.execute(
-            f"SELECT chunk_id, heading, body FROM chunks WHERE chunk_id IN ({','.join('?' * len(ids))})", ids)}
+            f"SELECT * FROM chunks WHERE chunk_id IN ({','.join('?' * len(ids))})", ids)}
         hits = []
         for p in res:
             pl = p.payload
@@ -88,7 +88,7 @@ class VectorIndex:
             hits.append(Hit(pl["chunk_id"], pl["doc_id"], score, float(p.score), pl["chunk_kind"], pl["doc_type"],
                             pl["status"], pl.get("relevance") or "normal", pl.get("publication_date"),
                             pl.get("title") or "", r["heading"] if r else "", pl.get("cfr_citation"), pl.get("url"),
-                            r["body"] if r else ""))
+                            r["body"] if r else "", *(line_cite_fields(r) if r else (None, False))))
         hits.sort(key=lambda h: h.score, reverse=True)
         if max_per_doc:
             per: dict[str, int] = {}

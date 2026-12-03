@@ -23,7 +23,7 @@ All data comes from free official U.S. government sources (no API keys).
 | Hybrid retrieval + rerank + status expansion | done |
 | Answer generation (LLM, cited + status-aware) | done |
 | Web UI (Streamlit) + Docker + GCP GPU deployment | done |
-| Evaluation set | not started |
+| Evaluation set | started (10 regression cases, `eval/`) |
 
 ## Pipeline
 
@@ -177,6 +177,27 @@ python -m rag.answer "Can my wife work if I'm on H-1B?"                     # ne
 
 Set `RERANKER=BAAI/bge-reranker-v2-m3` on a GPU for a stronger reranker
 (default: `cross-encoder/ms-marco-MiniLM-L-6-v2`, small enough for a laptop).
+
+Query rewriting: `QUERY_REWRITE=llm` (default: the LLM rewrites the question into regulatory
+English, searched as a second query and fused by RRF), `both` (rule table on the question +
+LLM rewrite), `rules` (hand-written table in `rag/query_expansion.py`) or `none`.
+`CANDIDATES_PER_DOC` (default 10) caps chunks per document before reranking.
+
+Claim verdicts ("Is it true ...?") are decided in code from the status of the sources the
+LLM says the claim is about (`rag/answer.py: verdict_from_evidence`), not by the LLM.
+
+### 5. Check statuses, run tests and the eval
+
+```bash
+python -m scripts.audit_status          # statuses to review after a data refresh
+python -m pytest -q tests               # unit tests (no LLM, no data needed)
+python -m eval.run_eval                 # retrieval + status checks (eval/cases.jsonl)
+python -m eval.run_eval --llm           # + verdicts and answers (needs an LLM)
+python -m eval.compare_models qwen2.5:7b gemma3:12b   # same sources, several LLMs
+```
+
+Hand-curated statuses that no Federal Register metadata records (e.g. a rule enjoined by a
+court) go in `process/status_overrides.csv`, with a source.
 
 ## Data sources
 

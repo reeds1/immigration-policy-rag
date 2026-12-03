@@ -49,6 +49,8 @@ CREATE TABLE chunks (
   cfr_parts        TEXT,   -- JSON list
   cfr_sections     TEXT,   -- JSON list
   cfr_citation     TEXT,
+  line_cites       TEXT,   -- JSON list: citation of each line of body (eCFR only)
+  starts_mid_para  INTEGER, -- eCFR chunk begins inside a paragraph split for length
   url              TEXT,
   title            TEXT,
   heading          TEXT,
@@ -91,13 +93,14 @@ def main() -> None:
                 c["chunk_id"], c["doc_id"], c["source"], c["chunk_kind"], c["doc_type"], c["status"],
                 c.get("relevance", "normal"), c.get("publication_date"), c.get("effective_date"),
                 json.dumps(c.get("cfr_parts") or []), json.dumps(c.get("cfr_sections") or []),
-                c.get("cfr_citation"), c.get("url"), c["title"], heading, c["text"], " ".join(terms),
+                c.get("cfr_citation"), json.dumps(c["line_cites"]) if c.get("line_cites") else None,
+                int(bool(c.get("starts_mid_para"))), c.get("url"), c["title"], heading, c["text"], " ".join(terms),
             ))
     con.executemany(
         """INSERT INTO chunks (chunk_id, doc_id, source, chunk_kind, doc_type, status, relevance,
-             publication_date, effective_date, cfr_parts, cfr_sections, cfr_citation, url,
-             title, heading, body, terms)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+             publication_date, effective_date, cfr_parts, cfr_sections, cfr_citation, line_cites,
+             starts_mid_para, url, title, heading, body, terms)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         rows,
     )
     con.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('rebuild')")
