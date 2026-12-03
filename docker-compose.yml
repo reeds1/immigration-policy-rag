@@ -1,18 +1,45 @@
-# Qdrant vector database for the immigration RAG.
-#   docker compose up -d qdrant          # start (data persists in data/index/qdrant_server)
-#   export QDRANT_URL=http://localhost:6333
-#   python3 -m index.build_vectors --stage load   # (re)load vectors into the server
-#   docker compose down                  # stop
-# Ports are bound to 127.0.0.1 only, so the database is not reachable from the network.
+# Immigration Policy RAG: Qdrant + app. The LLM is any OpenAI-compatible endpoint (LLM_BASE_URL).
+#
+#   Laptop / CPU:   docker compose up -d --build
+#   GPU VM:         docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+#                   (adds the Ollama container and gives both containers the GPU)
+#
+# The web UI (Streamlit) is published on APP_PORT. Settings come from .env (copy .env.example). data/ is mounted from the host;
+# if it is empty the app downloads the data snapshot (GitHub Release, or DATA_URL) on start.
 services:
   qdrant:
     image: qdrant/qdrant:v1.20.3   # keep in step with qdrant-client 1.20.x
     container_name: immigration-rag-qdrant
     restart: unless-stopped
     ports:
-      - "127.0.0.1:6333:6333"   # REST
+      - "127.0.0.1:6333:6333"   # REST (host access for debugging only)
       - "127.0.0.1:6334:6334"   # gRPC
     volumes:
       - ./data/index/qdrant_server:/qdrant/storage
     environment:
       QDRANT__TELEMETRY_DISABLED: "true"
+
+  app:
+    build: .
+    container_name: immigration-rag-app
+    restart: unless-stopped
+    depends_on:
+      - qdrant
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+      - hf-cache:/models/hf
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      DATA_URL: ${DATA_URL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-300}
+      MAX_CONTEXT_CHARS: ${MAX_CONTEXT_CHARS:-36000}
+      RERANKER: ${RERANKER:-cross-encoder/ms-marco-MiniLM-L-6-v2}
+      HF_TOKEN: ${HF_TOKEN:-}
+
+volumes:
+  hf-cache:

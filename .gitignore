@@ -17,6 +17,7 @@ venv/
 # Secrets / local config
 .env
 .env.*
+!.env.example
 .claude/settings.local.json
 
 # OS / editors

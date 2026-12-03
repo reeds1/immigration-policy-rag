@@ -1,0 +1,12 @@
+data/
+.git/
+colab/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+*.tar.gz
+*.zip
+.DS_Store

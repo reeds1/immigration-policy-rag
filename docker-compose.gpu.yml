@@ -1,0 +1,40 @@
+# GPU overlay for the GCP VM (NVIDIA driver + nvidia-container-toolkit required):
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+#
+# Ollama serves an open model on the GPU; the app talks to its OpenAI-compatible
+# API at http://ollama:11434/v1. Default qwen2.5:7b (4-bit, ~4.7 GB) fits a 16 GB
+# T4 next to bge-m3 and the reranker. The model is pulled on first start.
+services:
+  app:
+    depends_on:
+      - qdrant
+      - ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  ollama:
+    image: ollama/ollama:0.6.8
+    container_name: immigration-rag-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama-models:/root/.ollama
+    environment:
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+      OLLAMA_CONTEXT_LENGTH: ${OLLAMA_CONTEXT_LENGTH:-16384}   # default is 2048, too small for 8 sources
+      OLLAMA_KEEP_ALIVE: "-1"                                  # keep the model in GPU memory
+    entrypoint: ["/bin/sh", "-c", "ollama serve & sleep 5 && ollama pull \"$$OLLAMA_MODEL\" && wait"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  ollama-models:
