@@ -15,7 +15,8 @@ Guards, because a wrong rewrite would steer retrieval:
 - the model is told not to answer, judge status, or add years / amounts;
 - on any LLM error the rule table (query_expansion.expand_query) is used instead.
 
-QUERY_REWRITE=llm (default) | rules | none.  REWRITE_MODEL overrides the model.
+QUERY_REWRITE=both (default: rule table on the question + LLM rewrite as a second query) | llm | rules | none.
+On eval/cases.jsonl 'both' finds 8/10 expected sources vs 6/10 for 'llm' alone.  REWRITE_MODEL overrides the model.
 """
 
 from __future__ import annotations
@@ -100,17 +101,44 @@ class LLMRewriter:
             return expand_query(query)
 
 
-class CombinedRewriter(LLMRewriter):
-    """Rule table on the original question (query 1) + the LLM rewrite as a separate query 2."""
+CJK_RE = re.compile(r"[぀-ヿ㐀-鿿가-힯]")
 
-    @staticmethod
-    def base(query: str) -> str:
-        return expand_query(query)[0]
+
+def is_cjk(query: str) -> bool:
+    """Chinese / Japanese / Korean question: BM25, the rule table and the English reranker see nothing in it."""
+    return len(CJK_RE.findall(query)) >= 2
+
+
+class CombinedRewriter(LLMRewriter):
+    """Rule table on the original question (query 1) + the LLM rewrite as a separate query 2.
+
+    A Chinese/Japanese/Korean question is translated first: query 1 and the reranker query are
+    built from the LLM's English rewrite (with the rule table applied to it), since the index,
+    the rule table and the reranker are English. The answer is still written in the question's
+    language (rag/answer.py prompt).
+    """
+
+    def _english(self, query: str) -> str | None:
+        if not is_cjk(query):
+            return None
+        try:
+            _, added = self._cached(query)
+        except Exception:   # rewrite failed: fall back to the original question
+            return None
+        return " ".join(added) or None
+
+    def base(self, query: str) -> str:
+        return expand_query(self._english(query) or query)[0]
+
+    def __call__(self, query: str) -> tuple[str, list[str]]:
+        q_exp, added = super().__call__(query)
+        english = self._english(query)
+        return (expand_query(english)[0] if english else q_exp), added
 
 
 def make_rewriter(mode: str | None = None, llm: LLM | None = None):
-    """'llm' | 'both' | 'rules' | 'none' (default: QUERY_REWRITE env, else 'llm')."""
-    mode = (mode or os.environ.get("QUERY_REWRITE") or "llm").lower()
+    """'llm' | 'both' | 'rules' | 'none' (default: QUERY_REWRITE env, else 'both')."""
+    mode = (mode or os.environ.get("QUERY_REWRITE") or "both").lower()
     if mode == "both":
         return CombinedRewriter(llm)
     if mode == "none":

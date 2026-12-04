@@ -372,7 +372,7 @@ def check_citations(text: str, n_sources: int) -> tuple[list[int], list[int]]:
 
 class Answerer:
     def __init__(self, retriever: Retriever | None = None, llm: LLM | None = None, rewrite: str | None = None):
-        """rewrite: 'llm' | 'rules' | 'none' query rewriting (default: QUERY_REWRITE env, else 'llm')."""
+        """rewrite: 'both' | 'llm' | 'rules' | 'none' query rewriting (default: QUERY_REWRITE env, else 'both')."""
         self.retriever = retriever or Retriever()
         self.llm = llm or LLM()
         if rewrite is not None or self.retriever.rewriter is None:
@@ -484,7 +484,7 @@ def main() -> None:
     ap.add_argument("-k", type=int, default=8)
     ap.add_argument("--method", default="hybrid_rerank", choices=["bm25", "vector", "hybrid", "hybrid_rerank"])
     ap.add_argument("--show-prompt", action="store_true", help="print the messages sent to the LLM")
-    ap.add_argument("--rewrite", choices=["llm", "both", "rules", "none"], help="query rewriting (default: QUERY_REWRITE or llm)")
+    ap.add_argument("--rewrite", choices=["llm", "both", "rules", "none"], help="query rewriting (default: QUERY_REWRITE or both)")
     args = ap.parse_args()
 
     a = Answerer(Retriever(load_vectors=args.method != "bm25"), rewrite=args.rewrite)

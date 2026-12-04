@@ -9,7 +9,7 @@ Per case:
 
     python -m eval.run_eval                # retrieval + status only (no LLM)
     python -m eval.run_eval --llm          # also generate answers and check verdicts
-    python -m eval.run_eval --rewrite rules   # query rewriting: llm (default) | rules | none
+    python -m eval.run_eval --rewrite rules   # query rewriting: both (default) | llm | rules | none
 """
 
 from __future__ import annotations
@@ -25,7 +25,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--llm", action="store_true")
     ap.add_argument("--only", help="run one case id")
-    ap.add_argument("--rewrite", choices=["llm", "both", "rules", "none"], default="llm")
+    ap.add_argument("--rewrite", choices=["llm", "both", "rules", "none"], default=None,
+                    help="default: QUERY_REWRITE env, else both")
     args = ap.parse_args()
 
     from rag.answer import Answerer

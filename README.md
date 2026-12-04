@@ -178,9 +178,9 @@ python -m rag.answer "Can my wife work if I'm on H-1B?"                     # ne
 Set `RERANKER=BAAI/bge-reranker-v2-m3` on a GPU for a stronger reranker
 (default: `cross-encoder/ms-marco-MiniLM-L-6-v2`, small enough for a laptop).
 
-Query rewriting: `QUERY_REWRITE=llm` (default: the LLM rewrites the question into regulatory
-English, searched as a second query and fused by RRF), `both` (rule table on the question +
-LLM rewrite), `rules` (hand-written table in `rag/query_expansion.py`) or `none`.
+Query rewriting: `QUERY_REWRITE=both` (default: rule table on the question + the LLM rewrite
+into regulatory English, searched as a second query and fused by RRF; 8/10 expected sources on
+the eval cases vs 6/10 for `llm` alone), `llm` (LLM rewrite only), `rules` (hand-written table in `rag/query_expansion.py`) or `none`.
 `CANDIDATES_PER_DOC` (default 10) caps chunks per document before reranking.
 
 Claim verdicts ("Is it true ...?") are decided in code from the status of the sources the
@@ -198,6 +198,8 @@ python -m eval.compare_models qwen2.5:7b gemma3:12b   # same sources, several LL
 
 Hand-curated statuses that no Federal Register metadata records (e.g. a rule enjoined by a
 court) go in `process/status_overrides.csv`, with a source.
+`python -m scripts.apply_status_overrides` applies the CSV to a downloaded snapshot without
+rebuilding it (the container does this on every start), so a status fix ships with the code.
 
 ## Data sources
 

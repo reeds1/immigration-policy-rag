@@ -45,6 +45,11 @@ RULES: list[tuple[str, str]] = [
     (r"\b(travel|re-?enter|reentry|leave and come back)\b", "travel abroad reentry advance parole admission"),
     (r"\b(lottery|cap selection|registration)\b", "H-1B registration selection numerical limitation cap"),
     (r"\b(new )?(fees?|cost|price|pay)\b", "fee schedule filing fee"),
+    # the base fee sits in 8 CFR 106.2(a)(3) under the form name, in a chunk that opens with
+    # unrelated forms; without these words the reranker prefers the statutory H-1B fees in 106.2(c)
+    # (amount questions only: "is it true there is a new H-1B fee" must still reach the proposed rule)
+    (r"\b(how much|filing fee|cost)\b.*\bh-?1b\b|\bh-?1b\b.*\b(how much|filing fee|cost)\b",
+     "Form I-129 Petition for H-1B Nonimmigrant Worker"),
     (r"\b(change (jobs?|employers?)|new employer|switch (jobs?|employers?))\b", "change of employer portability new petition"),
     (r"\b(asylum)\b", "asylum application withholding of removal"),
     (r"\b(deport\w*|removal|kicked out)\b", "removal proceedings"),
