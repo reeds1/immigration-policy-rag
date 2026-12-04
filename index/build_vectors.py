@@ -65,19 +65,23 @@ def pick_device(name: str | None) -> str:
     return "cpu"
 
 
-def model_cached() -> bool:
+def model_cached(name: str = MODEL_NAME) -> bool:
     """Check the HF cache on disk without importing huggingface_hub (see load_model)."""
     hub = os.environ.get("HF_HUB_CACHE") or os.path.join(
         os.environ.get("HF_HOME") or os.path.expanduser("~/.cache/huggingface"), "hub")
-    snaps = Path(hub) / f"models--{MODEL_NAME.replace('/', '--')}" / "snapshots"
+    snaps = Path(hub) / f"models--{name.replace('/', '--')}" / "snapshots"
     return any(snaps.glob("*/config.json"))
 
 
 def load_model(device: str):
     # HF_HUB_OFFLINE is read when huggingface_hub/transformers are first imported,
-    # so it has to be set before importing sentence_transformers.
+    # so it has to be set before importing sentence_transformers. It then holds for the
+    # whole process, so only switch it on when the reranker that rag/retrieve.py loads
+    # later is cached too - otherwise a fresh machine (bge-m3 cached, reranker not)
+    # cannot download the reranker. Same default as rag.retrieve.DEFAULT_RERANKER.
+    reranker = os.environ.get("RERANKER", "cross-encoder/ms-marco-MiniLM-L-6-v2")
     prev = os.environ.get("HF_HUB_OFFLINE")
-    if prev is None and model_cached():
+    if prev is None and model_cached() and (not reranker or model_cached(reranker)):
         os.environ["HF_HUB_OFFLINE"] = "1"  # use the cached copy without contacting the Hub
     from sentence_transformers import SentenceTransformer
     try:
