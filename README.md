@@ -100,7 +100,7 @@ bge-m3 vectors from one consistent build — is attached to the
 ```bash
 git clone git@github.com:reeds1/immigration-policy-rag.git && cd immigration-policy-rag
 pip install -r requirements.txt
-unzip data_snapshot_2026-11-30.zip                 # creates data/ in the repo root
+unzip data_snapshot_2026-12-02.zip                 # creates data/ in the repo root
 shasum -a 256 -c data/SNAPSHOT_SHA256SUMS          # all lines should say OK
 docker compose up -d qdrant
 export QDRANT_URL=http://localhost:6333

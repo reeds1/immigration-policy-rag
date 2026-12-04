@@ -28,7 +28,7 @@ from pathlib import Path
 from ingest.common import PROJECT_ROOT
 
 DATA = PROJECT_ROOT / "data"
-DEFAULT_URL = "https://github.com/reeds1/immigration-policy-rag/releases/download/data-2026-11-30/data_snapshot_2026-11-30.zip"
+DEFAULT_URL = "https://github.com/reeds1/immigration-policy-rag/releases/download/data-2026-12-02/data_snapshot_2026-12-02.zip"
 REQUIRED = [
     "structure.db",
     "index/bm25.db",
