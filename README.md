@@ -198,6 +198,8 @@ python -m eval.compare_models qwen2.5:7b gemma3:12b   # same sources, several LL
 
 Hand-curated statuses that no Federal Register metadata records (e.g. a rule enjoined by a
 court) go in `process/status_overrides.csv`, with a source.
+`python -m scripts.apply_status_overrides` applies the CSV to a downloaded snapshot without
+rebuilding it (the container does this on every start), so a status fix ships with the code.
 
 ## Data sources
 
