@@ -101,12 +101,39 @@ class LLMRewriter:
             return expand_query(query)
 
 
-class CombinedRewriter(LLMRewriter):
-    """Rule table on the original question (query 1) + the LLM rewrite as a separate query 2."""
+CJK_RE = re.compile(r"[぀-ヿ㐀-鿿가-힯]")
 
-    @staticmethod
-    def base(query: str) -> str:
-        return expand_query(query)[0]
+
+def is_cjk(query: str) -> bool:
+    """Chinese / Japanese / Korean question: BM25, the rule table and the English reranker see nothing in it."""
+    return len(CJK_RE.findall(query)) >= 2
+
+
+class CombinedRewriter(LLMRewriter):
+    """Rule table on the original question (query 1) + the LLM rewrite as a separate query 2.
+
+    A Chinese/Japanese/Korean question is translated first: query 1 and the reranker query are
+    built from the LLM's English rewrite (with the rule table applied to it), since the index,
+    the rule table and the reranker are English. The answer is still written in the question's
+    language (rag/answer.py prompt).
+    """
+
+    def _english(self, query: str) -> str | None:
+        if not is_cjk(query):
+            return None
+        try:
+            _, added = self._cached(query)
+        except Exception:   # rewrite failed: fall back to the original question
+            return None
+        return " ".join(added) or None
+
+    def base(self, query: str) -> str:
+        return expand_query(self._english(query) or query)[0]
+
+    def __call__(self, query: str) -> tuple[str, list[str]]:
+        q_exp, added = super().__call__(query)
+        english = self._english(query)
+        return (expand_query(english)[0] if english else q_exp), added
 
 
 def make_rewriter(mode: str | None = None, llm: LLM | None = None):
