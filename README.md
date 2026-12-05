@@ -23,7 +23,7 @@ All data comes from free official U.S. government sources (no API keys).
 | Hybrid retrieval + rerank + status expansion | done |
 | Answer generation (LLM, cited + status-aware) | done |
 | Web UI (Streamlit) + Docker + GCP GPU deployment | done |
-| Evaluation set | started (10 regression cases, `eval/`) |
+| Evaluation set | 37 cases: 10 dev (tuned on) + 27 held-out test, `eval/` |
 
 ## Pipeline
 
@@ -193,8 +193,11 @@ python -m scripts.audit_status          # statuses to review after a data refres
 python -m pytest -q tests               # unit tests (no LLM, no data needed)
 python -m eval.run_eval                 # retrieval + status checks (eval/cases.jsonl)
 python -m eval.run_eval --llm           # + verdicts and answers (needs an LLM)
+python -m eval.run_eval --split test    # held-out cases only (dev | test | all)
 python -m eval.compare_models qwen2.5:7b gemma3:12b   # same sources, several LLMs
 ```
+
+`eval/cases.jsonl` has two splits. `dev` holds the cases the code was tuned on. `test` is held out: report it, and do not change code to fix a single test case. Each case has a `category` (current_rule, fee, claim, chinese, citation), and the run prints ok/fail per split and category.
 
 Hand-curated statuses that no Federal Register metadata records (e.g. a rule enjoined by a
 court) go in `process/status_overrides.csv`, with a source.
