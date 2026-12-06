@@ -31,7 +31,7 @@ def main() -> None:
     ap.add_argument("--json", help="write all results to this file")
     args = ap.parse_args()
 
-    from rag.answer import Answerer, verdict_from_evidence
+    from rag.answer import Answerer, verdict_from_evidence, verdict_status
     from rag.llm import LLM
     from rag.retrieve import Retriever
 
@@ -48,7 +48,7 @@ def main() -> None:
             out = a.answer(c["question"], res=res)
             secs = time.time() - t0
             b = out.verdict_basis or {}
-            raw_verdict = (verdict_from_evidence([x.status for x in res.blocks], b.get("picked_by_llm", []),
+            raw_verdict = (verdict_from_evidence([verdict_status(x) for x in res.blocks], b.get("picked_by_llm", []),
                                                  b.get("contradicts", []))[0] if b else None)
             allowed = c.get("verdict_in")
             rows.append({

@@ -28,12 +28,14 @@ STATUS_BADGE = {
     "pending_publication": ":blue-badge[not yet published]",
     "superseded": ":gray-badge[superseded]",
     "withdrawn": ":gray-badge[withdrawn]",
+    "vacated": ":red-badge[vacated by a court]",
 }
 VERDICT_BADGE = {
     "TRUE": ":green-badge[TRUE]",
     "PARTLY TRUE": ":orange-badge[PARTLY TRUE]",
     "NOT YET IN EFFECT": ":orange-badge[NOT YET IN EFFECT]",
     "OUTDATED": ":gray-badge[OUTDATED]",
+    "VACATED BY A COURT": ":red-badge[VACATED BY A COURT]",
     "FALSE": ":red-badge[FALSE]",
     "NOT COVERED BY THESE SOURCES": ":gray-badge[NOT COVERED BY THESE SOURCES]",
 }
@@ -67,6 +69,8 @@ def show_sources(sources: list[dict], cited: list[int]) -> None:
             star = "**" if s["n"] in cited else ""
             title = f"[{s['title']}]({s['url']})" if s.get("url") else s["title"]
             badge = STATUS_BADGE.get(s["status"], f":gray-badge[{s['status']}]")
+            if "CONTAINS TEXT FROM VACATED RULE" in s["label"]:
+                badge = ":red-badge[text from a vacated rule]"
             extra = ("" if s["role"] == "retrieved" else " · added: older rule, for context" if s["role"] == "history"
                      else f" · added: {s['role'].replace('_', ' ')} {s['because_of']}")
             st.markdown(f"{star}[{s['n']}]{star} {title} {badge}")

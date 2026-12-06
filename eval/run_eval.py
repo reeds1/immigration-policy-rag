@@ -6,16 +6,22 @@ Per case:
   expect_text            strings that must appear in the prompt context (e.g. "$780")
   verdict_in             allowed verdicts (claim questions; needs --llm)
   answer_must_not_start  forbidden first words of the answer (needs --llm)
+  split                  dev (cases we tuned on) | test (held out: report, do not tune on them)
+  category               current_rule | fee | claim | chinese | citation
+
+A case with no check that applies (e.g. a verdict-only case without --llm) is counted as skipped.
 
     python -m eval.run_eval                # retrieval + status only (no LLM)
     python -m eval.run_eval --llm          # also generate answers and check verdicts
     python -m eval.run_eval --rewrite rules   # query rewriting: both (default) | llm | rules | none
+    python -m eval.run_eval --split test      # dev | test | all (default)
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+from collections import defaultdict
 from pathlib import Path
 
 CASES = Path(__file__).with_name("cases.jsonl")
@@ -25,6 +31,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--llm", action="store_true")
     ap.add_argument("--only", help="run one case id")
+    ap.add_argument("--split", choices=["dev", "test", "all"], default="all")
     ap.add_argument("--rewrite", choices=["llm", "both", "rules", "none"], default=None,
                     help="default: QUERY_REWRITE env, else both")
     args = ap.parse_args()
@@ -40,9 +47,20 @@ def main() -> None:
     from rag.answer import fit_context
 
     cases = [json.loads(l) for l in CASES.open(encoding="utf-8") if l.strip()]
+    tally = defaultdict(lambda: [0, 0, 0])   # (split|category) -> [ok, fail, skipped]
     failed = 0
     for c in cases:
         if args.only and c["id"] != args.only:
+            continue
+        if args.split != "all" and c.get("split", "dev") != args.split:
+            continue
+        checks = [k for k in ("expect_status", "expect_docs", "expect_text") if c.get(k)]
+        if llm:
+            checks += [k for k in ("verdict_in", "answer_must_not_start") if c.get(k)]
+        if not checks:
+            print(f"skip  {c['id']:<26} (verdict-only case, needs --llm)")
+            for key in (c.get("split", "dev"), c.get("category", "-")):
+                tally[key][2] += 1
             continue
         res = a.retrieve(c["question"])
         got = {b.doc_id: b.status for b in res.blocks}
@@ -66,12 +84,18 @@ def main() -> None:
                 else:
                     problems.append(f"answer starts with '{first}' and no status note was added")
         failed += bool(problems)
-        print(f"{'FAIL' if problems else 'ok  '}  {c['id']:<20} sources={len(res.blocks)} "
+        for key in (c.get("split", "dev"), c.get("category", "-")):
+            tally[key][1 if problems else 0] += 1
+        print(f"{'FAIL' if problems else 'ok  '}  {c['id']:<26} sources={len(res.blocks)} "
               f"rewrite={res.timings_ms.get('rewrite', 0)}ms"
               + (f"  not retrieved: {missing}" if missing else ""))
         for p in problems:
             print(f"        - {p}")
     retriever.close()
+    print("\n          ok  fail  skip")
+    for key in sorted(tally, key=lambda k: (k not in ("dev", "test"), k)):
+        ok, fail, skip = tally[key]
+        print(f"  {key:<14}{ok:>3} {fail:>5} {skip:>5}")
     print(f"\n{failed} failing case(s)")
     raise SystemExit(1 if failed else 0)
 

@@ -40,6 +40,7 @@ CLI:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import logging
 import os
@@ -47,6 +48,7 @@ import sqlite3
 import re
 import time
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 from ingest.common import PROJECT_ROOT, RAW_DIR
@@ -56,7 +58,10 @@ from .query_expansion import expand_query
 log = logging.getLogger(__name__)
 
 STRUCTURE_DB = PROJECT_ROOT / "data" / "structure.db"
-DEFAULT_STATUSES = ["current", "proposed", "pending", "pending_publication"]
+# "vacated" stays in the main pool: a rule a court set aside is exactly what a user asking about
+# that rule needs to see (otherwise only the eCFR text it amended would answer).
+DEFAULT_STATUSES = ["current", "proposed", "pending", "pending_publication", "vacated"]
+OVERRIDES_CSV = PROJECT_ROOT / "process" / "status_overrides.csv"
 RRF_K = 60
 DEFAULT_RERANKER = os.environ.get("RERANKER", "cross-encoder/ms-marco-MiniLM-L-6-v2")
 # On the L4: RERANKER=BAAI/bge-reranker-v2-m3 (multilingual, stronger, ~2.3 GB)
@@ -220,13 +225,57 @@ COURT_REVIEW_RE = re.compile(r"Court-order notice ([\w-]+) \(")
 PARTLY_REPLACED_RE = re.compile(r"were later replaced by ([\w\-, ]+?)\.(?:\s|$)")
 
 
-def status_label(d: dict, citation: str | None = None) -> str:
+@lru_cache(maxsize=1)
+def vacated_rules(path: Path = OVERRIDES_CSV) -> dict[str, dict]:
+    """Rules a court vacated (process/status_overrides.csv, status=vacated):
+    {doc_id: {"decided_on", "took_effect", "paragraphs": [(section, [tokens]), ...]}}.
+
+    cfr_paragraphs lists the 8 CFR paragraphs the rule amended (from its AMDPAR instructions).
+    The eCFR keeps showing that text until the agency publishes a rule restoring it, so those
+    paragraphs get a warning in their source label.
+    """
+    out: dict[str, dict] = {}
+    if not path.exists():
+        return out
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            if (row.get("status") or "").strip() != "vacated":
+                continue
+            paras = [_cfr_tokens("8 CFR " + p) for p in (row.get("cfr_paragraphs") or "").split()]
+            out[row["doc_id"]] = {"decided_on": (row.get("decided_on") or "").strip() or None,
+                                  "took_effect": (row.get("took_effect") or "").strip().lower(),
+                                  "paragraphs": paras}
+    return out
+
+
+def vacated_text_in(cites: list[str]) -> list[str]:
+    """doc_ids of vacated rules that amended any of these eCFR paragraph citations."""
+    hits = []
+    for doc_id, v in vacated_rules().items():
+        for head, toks in v["paragraphs"]:
+            if any(h == head and t[:len(toks)] == toks for h, t in map(_cfr_tokens, cites)):
+                hits.append(doc_id)
+                break
+    return hits
+
+
+def vacated_label(doc_id: str) -> str:
+    v = vacated_rules().get(doc_id, {})
+    when = f" on {v['decided_on']}" if v.get("decided_on") else ""
+    never = ", never took effect" if v.get("took_effect") == "no" else ""
+    return f"VACATED BY A COURT{when} (NOT IN FORCE{never})"
+
+
+def status_label(d: dict, citation: str | None = None, cites: list[str] | None = None) -> str:
     """Short, unambiguous status label repeated to the LLM for every block."""
     if d["source"] == "ecfr":
         base = f"eCFR {citation or d['doc_id'].replace('ecfr:', '8 CFR ')} · current regulation text"
         reason = d.get("status_reason") or ""
         if "Possibly amended by" in reason:
             base += " · POSSIBLY AMENDED by a newer rule"
+        for doc_id in vacated_text_in(cites or ([citation.split(" to ")[0]] if citation else [])):
+            base += (f" · CONTAINS TEXT FROM VACATED RULE {doc_id}"
+                     f" ({vacated_label(doc_id).split(' (')[0].lower()}; the earlier text still applies)")
         return base
     st = d["status"]
     status_txt = {
@@ -236,6 +285,7 @@ def status_label(d: dict, citation: str | None = None) -> str:
         "pending": f"PUBLISHED, NOT YET EFFECTIVE (effective {d.get('effective_date')})",
         "superseded": f"SUPERSEDED by {d.get('superseded_by')}",
         "withdrawn": f"WITHDRAWN (see {d.get('superseded_by')})",
+        "vacated": vacated_label(d["doc_id"]),
         "pending_publication": "NOT YET OFFICIALLY PUBLISHED (public inspection)",
     }.get(st, st)
     bits = [d["doc_type"] or "Document", f"published {d.get('publication_date')}"]
@@ -367,7 +417,7 @@ class Retriever:
         if h.line_cites:
             text, cites = annotate_lines(h.text, h.line_cites, h.starts_mid_para)
             citation = cite_range(cites) or citation
-        return Block(h.chunk_id, h.doc_id, status_label(d, citation), h.title, heading, text, h.url,
+        return Block(h.chunk_id, h.doc_id, status_label(d, citation, cites), h.title, heading, text, h.url,
                      d["status"], role, because_of, scores, cites)
 
     # ---------------------------------------------------------------- main

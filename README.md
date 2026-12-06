@@ -23,7 +23,7 @@ All data comes from free official U.S. government sources (no API keys).
 | Hybrid retrieval + rerank + status expansion | done |
 | Answer generation (LLM, cited + status-aware) | done |
 | Web UI (Streamlit) + Docker + GCP GPU deployment | done |
-| Evaluation set | started (10 regression cases, `eval/`) |
+| Evaluation set | 37 cases: 10 dev (tuned on) + 27 held-out test, `eval/` |
 
 ## Pipeline
 
@@ -193,20 +193,30 @@ python -m scripts.audit_status          # statuses to review after a data refres
 python -m pytest -q tests               # unit tests (no LLM, no data needed)
 python -m eval.run_eval                 # retrieval + status checks (eval/cases.jsonl)
 python -m eval.run_eval --llm           # + verdicts and answers (needs an LLM)
+python -m eval.run_eval --split test    # held-out cases only (dev | test | all)
 python -m eval.compare_models qwen2.5:7b gemma3:12b   # same sources, several LLMs
 ```
+
+`eval/cases.jsonl` has two splits. `dev` holds the cases the code was tuned on. `test` is held out: report it, and do not change code to fix a single test case. Each case has a `category` (current_rule, fee, claim, chinese, citation), and the run prints ok/fail per split and category.
 
 Hand-curated statuses that no Federal Register metadata records (e.g. a rule enjoined by a
 court) go in `process/status_overrides.csv`, with a source.
 `python -m scripts.apply_status_overrides` applies the CSV to a downloaded snapshot without
 rebuilding it (the container does this on every start), so a status fix ships with the code.
 
+A rule a court vacated gets `status=vacated`, `decided_on`, and in `cfr_paragraphs` the 8 CFR
+paragraphs it amended (from its amendment instructions, e.g. `214.2(f)(5) 214.2(j)`). The eCFR
+keeps showing that text until the agency publishes a rule restoring it, so those paragraphs are
+labelled `CONTAINS TEXT FROM VACATED RULE …` and count as vacated for the claim verdict
+(`VACATED BY A COURT`). Court rulings are not fetched automatically: check for rulings on recent
+rules and add them here by hand, with the order as the source.
+
 ## Data sources
 
 - [Federal Register API](https://www.federalregister.gov/developers/documentation/api/v1) — Rules, Proposed Rules, Notices, Presidential Documents (1994–present), Public Inspection documents
 - [eCFR API](https://www.ecfr.gov/developers/documentation/api/v1) — current text of 8 CFR (Aliens and Nationality)
 
-Not covered: court rulings and the USCIS Policy Manual.
+Not covered: court rulings (except vacaturs added by hand to `process/status_overrides.csv`) and the USCIS Policy Manual.
 
 ## Repository layout
 

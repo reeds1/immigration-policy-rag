@@ -1,10 +1,37 @@
-{"id": "h1b-new-fee", "question": "Is it true H-1B petitions now carry a new fee?", "expect_status": {"2026-17324": "proposed", "2020-16389": "superseded"}, "verdict_in": ["NOT YET IN EFFECT", "PARTLY TRUE"], "answer_must_not_start": ["yes"], "expect_docs": ["2026-17324"]}
-{"id": "fee-schedule-2020", "question": "Is it true the 2020 USCIS fee schedule rule is in effect?", "expect_status": {"2020-16389": "superseded", "2024-01427": "current"}, "verdict_in": ["OUTDATED", "FALSE"], "answer_must_not_start": ["yes"]}
-{"id": "h1b-petition-fee", "question": "How much is the USCIS filing fee for an H-1B petition?", "expect_status": {"2024-01427": "current", "2020-16389": "superseded"}, "expect_text": ["$780"]}
-{"id": "h1b-layoff", "question": "Do I have to leave the country right away if I get laid off from my H-1B job?", "expect_status": {"2016-27540": "current", "2026-18631": "proposed"}, "expect_docs": ["2016-27540"]}
-{"id": "h4-ead", "question": "Can my wife work if I'm on H-1B?", "expect_status": {}, "expect_docs": ["2015-04042"]}
-{"id": "zh-layoff", "question": "我是H-1B，被裁员了需要马上离开美国吗？", "expect_docs": ["2016-27540"], "expect_text": ["60 consecutive days"]}
-{"id": "zh-h4", "question": "H-1B的配偶可以在美国工作吗？", "expect_docs": ["2015-04042"]}
-{"id": "ead-auto-extension", "question": "If I file to renew my work permit, is it automatically extended?", "expect_docs": ["2026-20955"]}
-{"id": "f1-after-program", "question": "How long can I stay in the US after my F-1 program ends?", "expect_text": ["60 days"]}
-{"id": "zh-f1-after-program", "question": "F-1学生毕业后可以在美国停留多久？", "expect_text": ["60 days"]}
+{"id": "h1b-new-fee", "question": "Is it true H-1B petitions now carry a new fee?", "expect_status": {"2026-17324": "proposed", "2020-16389": "superseded"}, "verdict_in": ["NOT YET IN EFFECT", "PARTLY TRUE"], "answer_must_not_start": ["yes"], "expect_docs": ["2026-17324"], "split": "dev", "category": "claim"}
+{"id": "fee-schedule-2020", "question": "Is it true the 2020 USCIS fee schedule rule is in effect?", "expect_status": {"2020-16389": "superseded", "2024-01427": "current"}, "verdict_in": ["OUTDATED", "FALSE"], "answer_must_not_start": ["yes"], "split": "dev", "category": "claim"}
+{"id": "h1b-petition-fee", "question": "How much is the USCIS filing fee for an H-1B petition?", "expect_status": {"2024-01427": "current", "2020-16389": "superseded"}, "expect_text": ["$780"], "split": "dev", "category": "fee"}
+{"id": "h1b-layoff", "question": "Do I have to leave the country right away if I get laid off from my H-1B job?", "expect_status": {"2016-27540": "current", "2026-18631": "proposed"}, "expect_docs": ["2016-27540"], "split": "dev", "category": "current_rule"}
+{"id": "h4-ead", "question": "Can my wife work if I'm on H-1B?", "expect_status": {}, "expect_docs": ["2015-04042"], "split": "dev", "category": "current_rule"}
+{"id": "zh-layoff", "question": "我是H-1B，被裁员了需要马上离开美国吗？", "expect_docs": ["2016-27540"], "expect_text": ["60 consecutive days"], "split": "dev", "category": "chinese"}
+{"id": "zh-h4", "question": "H-1B的配偶可以在美国工作吗？", "expect_docs": ["2015-04042"], "split": "dev", "category": "chinese"}
+{"id": "ead-auto-extension", "question": "If I file to renew my work permit, is it automatically extended?", "expect_docs": ["2026-20955"], "split": "dev", "category": "current_rule"}
+{"id": "f1-after-program", "question": "How long can I stay in the US after my F-1 program ends?", "expect_text": ["60 days"], "split": "dev", "category": "current_rule"}
+{"id": "zh-f1-after-program", "question": "F-1学生毕业后可以在美国停留多久？", "expect_text": ["60 days"], "split": "dev", "category": "chinese"}
+{"id": "f1-oncampus-hours", "split": "test", "category": "current_rule", "question": "How many hours per week can an F-1 student work on campus?", "expect_text": ["20 hours a week"]}
+{"id": "f1-offcampus-first-year", "split": "test", "category": "current_rule", "question": "Can an F-1 student work off campus during the first year of study?", "expect_text": ["one full academic year"]}
+{"id": "stem-opt-length", "split": "test", "category": "current_rule", "question": "How long is the STEM OPT extension?", "expect_text": ["24-month"], "expect_status": {"E8-7427": "superseded", "E9-12861": "superseded"}, "note": "E8-7427/E9-12861 (17-month STEM OPT, 2008-09) are marked current in the data though 2016-04828 replaced them with 24 months"}
+{"id": "h1b-max-stay", "split": "test", "category": "current_rule", "question": "What is the maximum number of years I can stay in the US on H-1B?", "expect_text": ["six years"]}
+{"id": "l1a-max-stay", "split": "test", "category": "current_rule", "question": "How long can an L-1A manager stay in the United States?", "expect_text": ["seven years"]}
+{"id": "h1b-enter-early", "split": "test", "category": "current_rule", "question": "Can I enter the US before my H-1B petition start date?", "expect_text": ["up to 10 days before the validity period begins"]}
+{"id": "j1-two-year", "split": "test", "category": "current_rule", "question": "Do J-1 exchange visitors have to go home for two years?", "expect_text": ["two-year foreign-residence"]}
+{"id": "h1b-portability", "split": "test", "category": "current_rule", "question": "Can I start working for a new employer while my H-1B transfer petition is pending?", "expect_text": ["authorized to start concurrent or new employment"]}
+{"id": "h1b-weighted-lottery", "split": "test", "category": "current_rule", "question": "How does USCIS select H-1B registrations in the lottery now?", "expect_docs": ["2025-23853"]}
+{"id": "f1-duration-of-status", "split": "test", "category": "current_rule", "question": "Are F-1 students still admitted for duration of status?", "expect_docs": ["2026-14439"], "expect_status": {"2026-14439": "vacated"}, "note": "relabelled 2026-12-05: the rule is vacated; it must be retrieved and shown as vacated"}
+{"id": "fee-i765", "split": "test", "category": "fee", "question": "How much is the filing fee for an EAD application (Form I-765)?", "expect_text": ["$520"]}
+{"id": "fee-n400", "split": "test", "category": "fee", "question": "What is the fee to apply for naturalization?", "expect_text": ["$760"]}
+{"id": "fee-asylum-program", "split": "test", "category": "fee", "question": "Do employers pay an Asylum Program Fee on H-1B petitions?", "expect_text": ["$600"]}
+{"id": "fee-h1b-registration", "split": "test", "category": "fee", "question": "How much is the H-1B registration fee?", "expect_text": ["$215"], "expect_status": {"2019-24292": "superseded"}}
+{"id": "fee-advance-parole", "split": "test", "category": "fee", "question": "How much does an advance parole travel document cost?", "expect_text": ["$630"]}
+{"id": "claim-ds-ended", "split": "test", "category": "claim", "question": "Is it true F-1 students are no longer admitted for duration of status?", "expect_docs": ["2026-14439"], "verdict_in": ["VACATED BY A COURT", "FALSE"], "expect_status": {"2026-14439": "vacated"}, "answer_must_not_start": ["yes"], "note": "relabelled 2026-12-05: 2026-14439 was vacated on 2026-11-16 (D. Mass. 1:26-cv-13799), so the claim is not true"}
+{"id": "claim-weighted-lottery", "split": "test", "category": "claim", "question": "Is it true the H-1B lottery is now weighted by wage level?", "expect_docs": ["2025-23853"], "verdict_in": ["TRUE", "PARTLY TRUE"]}
+{"id": "claim-opt-fee", "split": "test", "category": "claim", "question": "Is it true OPT students now have to pay a new fee?", "expect_docs": ["2026-20660"], "expect_status": {"2026-20660": "proposed"}, "verdict_in": ["NOT YET IN EFFECT", "PARTLY TRUE"], "answer_must_not_start": ["yes"]}
+{"id": "claim-stem-17-months", "split": "test", "category": "claim", "question": "Is it true the STEM OPT extension is only 17 months?", "verdict_in": ["OUTDATED", "FALSE"], "answer_must_not_start": ["yes"], "note": "needs E8-7427 to be superseded (see stem-opt-length)"}
+{"id": "claim-registration-fee-10", "split": "test", "category": "claim", "question": "I heard the H-1B registration fee is $10, is that right?", "verdict_in": ["OUTDATED", "FALSE"], "answer_must_not_start": ["yes"]}
+{"id": "zh-oncampus-hours", "split": "test", "category": "chinese", "question": "F-1学生在校内每周最多可以工作多少小时？", "expect_text": ["20 hours a week"]}
+{"id": "zh-h1b-max-stay", "split": "test", "category": "chinese", "question": "H-1B签证最多可以在美国待几年？", "expect_text": ["six years"]}
+{"id": "zh-stem-opt", "split": "test", "category": "chinese", "question": "STEM OPT可以延长多久？", "expect_text": ["24-month"]}
+{"id": "zh-fee-i765", "split": "test", "category": "chinese", "question": "申请工卡（I-765）要交多少钱？", "expect_text": ["$520"]}
+{"id": "zh-claim-opt-fee", "split": "test", "category": "chinese", "question": "听说OPT现在要交新的费用了，是真的吗？", "expect_docs": ["2026-20660"], "verdict_in": ["NOT YET IN EFFECT", "PARTLY TRUE"]}
+{"id": "cite-214-1-l-2", "split": "test", "category": "citation", "question": "What does 8 CFR 214.1(l)(2) say?", "expect_text": ["60 consecutive days"]}
+{"id": "cite-214-2-f-9-i", "split": "test", "category": "citation", "question": "What does 8 CFR 214.2(f)(9)(i) allow?", "expect_text": ["20 hours a week"]}
