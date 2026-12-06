@@ -43,7 +43,7 @@ EXAMPLES = [
     "Is it true H-1B petitions now carry a new fee?",
     "Do I have to leave the US right away if I'm laid off from my H-1B job?",
     "Can my wife work if I'm on H-1B?",
-    "How long can I stay after my F-1 program ends?",
+    "How many hours per week can an F-1 student work on campus?",
 ]
 
 
