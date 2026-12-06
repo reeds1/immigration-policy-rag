@@ -54,6 +54,9 @@ How to treat the status label of each source
 - POSSIBLY AMENDED by a newer rule: the eCFR text may be out of date; check the amending rule.
 - COURT-ORDER NOTICE / COURT ORDER reported in X: a court blocked or vacated (part of) the rule; do not
   present the blocked provisions as in force.
+- VACATED BY A COURT: a court set the whole rule aside; it is not law. Say so, and say the earlier rules apply.
+- CONTAINS TEXT FROM VACATED RULE X: this eCFR text still shows rule X, which a court vacated. Do not state
+  its periods, limits or requirements as current law; say rule X was vacated and the earlier rule applies.
 - PARTLY REPLACED by X: some of its regulation text was later replaced by X; for those provisions use X
   and the current eCFR text.
 If sources disagree, the most recent document that is in effect wins.
@@ -73,7 +76,8 @@ How to answer
 
 USER_TEMPLATE = "SOURCE STATUS\n{overview}\n\nSOURCES\n\n{context}\n\nQUESTION: {question}"
 
-VERDICTS = ["TRUE", "PARTLY TRUE", "NOT YET IN EFFECT", "OUTDATED", "FALSE", "NOT COVERED BY THESE SOURCES"]
+VERDICTS = ["TRUE", "PARTLY TRUE", "NOT YET IN EFFECT", "OUTDATED", "VACATED BY A COURT", "FALSE",
+            "NOT COVERED BY THESE SOURCES"]
 # Only claim-check questions get a verdict. It is a separate, short classification call after the answer:
 # asked to pick one label while writing, 7B models listed all six labels or copied them verbatim.
 CLAIM_RE = re.compile(r"\b(is it (really )?(true|correct|right|accurate)|is (this|that) (true|correct|right)|true that|"
@@ -99,6 +103,14 @@ EVIDENCE_SNIPPET_CHARS = 500
 IN_FORCE = {"current"}
 NOT_YET = {"proposed", "pending", "pending_publication"}
 OUTDATED_STATUSES = {"superseded", "withdrawn"}
+VACATED = {"vacated"}
+VACATED_TEXT_MARK = "CONTAINS TEXT FROM VACATED RULE"
+
+
+def verdict_status(b) -> str:
+    """Status a block counts as for the verdict. eCFR paragraphs still showing text from a
+    rule a court vacated count as vacated, not in force (the eCFR lags the court)."""
+    return "vacated" if VACATED_TEXT_MARK in b.label else b.status
 
 VERDICT_LINE_RE = re.compile(r"\A\W*(" + "|".join(VERDICTS) + r")(\W+(" + "|".join(VERDICTS) + r"))*\W*$\n*",
                              re.M)
@@ -154,7 +166,8 @@ def verdict_from_evidence(statuses: list[str], supports: list[int], contradicts:
     """
     def kinds(ns):
         return {("in_force" if statuses[n - 1] in IN_FORCE else "not_yet" if statuses[n - 1] in NOT_YET
-                 else "outdated" if statuses[n - 1] in OUTDATED_STATUSES else "other") for n in ns}
+                 else "outdated" if statuses[n - 1] in OUTDATED_STATUSES
+                 else "vacated" if statuses[n - 1] in VACATED else "other") for n in ns}
     s, c = kinds(supports), kinds(contradicts)
     if "in_force" in s:
         if "not_yet" in s:
@@ -164,6 +177,8 @@ def verdict_from_evidence(statuses: list[str], supports: list[int], contradicts:
         return "TRUE", "supported by sources in effect"
     if "not_yet" in s:
         return "NOT YET IN EFFECT", "only proposed or not yet effective sources support it"
+    if "vacated" in s:
+        return "VACATED BY A COURT", "only a rule a court vacated (or eCFR text from it) supports it"
     if "outdated" in s:
         return "OUTDATED", "only superseded or withdrawn sources support it"
     if "in_force" in c:
@@ -175,6 +190,7 @@ AFFIRMATIVE_RE = re.compile(r"^\W*(yes\b|true\b|correct\b|that'?s (true|right)|æ
 NOT_YET_NOTE = ("**Status check:** the change asked about is only proposed or not yet effective "
                 "({cites}); it is not law yet.")
 OUTDATED_NOTE = "**Status check:** the rule asked about was superseded or withdrawn ({cites}); it is no longer current."
+VACATED_NOTE = "**Status check:** a court vacated the rule asked about ({cites}); it is not in force."
 
 
 PENDING_NOTE = "**Status check:** part of this is only proposed or not yet effective ({cites}); that part is not law yet."
@@ -186,10 +202,10 @@ def status_check(text: str, verdict: str | None, supports: list[int], pending: l
         return None
     if verdict == "PARTLY TRUE" and pending:
         return PENDING_NOTE.format(cites="".join(f"[{n}]" for n in pending))
-    if verdict not in ("NOT YET IN EFFECT", "OUTDATED"):
+    note = {"NOT YET IN EFFECT": NOT_YET_NOTE, "OUTDATED": OUTDATED_NOTE, "VACATED BY A COURT": VACATED_NOTE}.get(verdict)
+    if not note:
         return None
-    cites = "".join(f"[{n}]" for n in supports)
-    return (NOT_YET_NOTE if verdict == "NOT YET IN EFFECT" else OUTDATED_NOTE).format(cites=cites)
+    return note.format(cites="".join(f"[{n}]" for n in supports))
 
 
 @dataclass
@@ -433,7 +449,7 @@ class Answerer:
                              and (self._doc(b.doc_id).get("publication_date") or "")[:4] in years
                              and title_overlap(question, b.title) >= 2]
             supports = same_year or supports
-        statuses = [b.status for b in res.blocks]
+        statuses = [verdict_status(b) for b in res.blocks]
         label, reason = verdict_from_evidence(statuses, supports, contradicts)
         # A proposal whose title matches the claim is a pending change the claim may mean ("a new fee").
         pending = [n for n, b in enumerate(res.blocks, 1)

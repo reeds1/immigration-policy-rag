@@ -204,12 +204,19 @@ court) go in `process/status_overrides.csv`, with a source.
 `python -m scripts.apply_status_overrides` applies the CSV to a downloaded snapshot without
 rebuilding it (the container does this on every start), so a status fix ships with the code.
 
+A rule a court vacated gets `status=vacated`, `decided_on`, and in `cfr_paragraphs` the 8 CFR
+paragraphs it amended (from its amendment instructions, e.g. `214.2(f)(5) 214.2(j)`). The eCFR
+keeps showing that text until the agency publishes a rule restoring it, so those paragraphs are
+labelled `CONTAINS TEXT FROM VACATED RULE …` and count as vacated for the claim verdict
+(`VACATED BY A COURT`). Court rulings are not fetched automatically: check for rulings on recent
+rules and add them here by hand, with the order as the source.
+
 ## Data sources
 
 - [Federal Register API](https://www.federalregister.gov/developers/documentation/api/v1) — Rules, Proposed Rules, Notices, Presidential Documents (1994–present), Public Inspection documents
 - [eCFR API](https://www.ecfr.gov/developers/documentation/api/v1) — current text of 8 CFR (Aliens and Nationality)
 
-Not covered: court rulings and the USCIS Policy Manual.
+Not covered: court rulings (except vacaturs added by hand to `process/status_overrides.csv`) and the USCIS Policy Manual.
 
 ## Repository layout
 
