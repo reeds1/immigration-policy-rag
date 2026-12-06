@@ -1,0 +1,720 @@
+[
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "h1b-new-fee",
+    "verdict": "NOT YET IN EFFECT",
+    "ok": true,
+    "llm_only_verdict": "NOT YET IN EFFECT",
+    "llm_only_ok": true,
+    "picked": [
+      1
+    ],
+    "status_note": false,
+    "cited": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "invalid": [],
+    "first": "The proposed rule in [1] is not law yet and may change.",
+    "secs": 25.5,
+    "answer": "The proposed rule in [1] is not law yet and may change. The current fee schedule is in effect as of 2024-04-01 [2].\n\n- The current fee for H-1B cap-subject petitions is $1,595, which includes a $995 base fee and a $600 Asylum Program Fee [2].\n- The H-1B Registration Fee is $215 [2][5].\n- The 9-11 Response and Biometric Entry-Exit Fee for H-1B Visa is $4,000 for petitioners employing 50 or more employees in the United States, if more than 50 percent of the petitioner's employees are in H-1B, L-1A, or L-1B nonimmigrant status [5].\n- The $500 fraud prevention and detection fee applies to certain employers filing H-1B petitions [4].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "fee-schedule-2020",
+    "verdict": "OUTDATED",
+    "ok": true,
+    "llm_only_verdict": "OUTDATED",
+    "llm_only_ok": true,
+    "picked": [
+      7
+    ],
+    "status_note": false,
+    "cited": [
+      1,
+      2,
+      7,
+      8
+    ],
+    "invalid": [],
+    "first": "No, the 2020 USCIS fee schedule rule is not in effect.",
+    "secs": 22.6,
+    "answer": "No, the 2020 USCIS fee schedule rule is not in effect. The rule was preliminarily enjoined by court orders and has not been implemented [1][2].\n\n- The 2020 fee rule was scheduled to become effective on October 2, 2020, but was preliminarily enjoined by court orders [1][2].\n- USCIS continues to accept the fees that were in place before October 2, 2020, and follows the fee waiver guidance in place before October 25, 2019 [1][2].\n- The 2020 fee rule has been superseded by the 2024 fee rule, which became effective on April 1, 2024 [1][7][8].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "h1b-petition-fee",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1,
+      2,
+      6
+    ],
+    "invalid": [],
+    "first": "The current USCIS filing fee for an H-1B petition is $320 [2][6].",
+    "secs": 27.4,
+    "answer": "The current USCIS filing fee for an H-1B petition is $320 [2][6]. This is the base fee required for filing a petition for a nonimmigrant worker on Form I-129 [2][6]. Additional fees may apply depending on the specific circumstances of the petition, such as the size of the employer and whether the petition is subject to the H-1B cap [2][6].\n\n- The base filing fee is $320 [2][6].\n- Employers with 26 or more full-time employees must pay an additional $1,500 fee, while employers with 25 or fewer full-time employees must pay an additional $750 fee [2].\n- Most employers filing an initial H-1B petition or transferring an H-1B worker from another employer must pay a fraud prevention and detection fee of $500 [2].\n- Employers requesting expedited processing of the H-1B petition must pay an extra $1,000 premium processing fee [2].\n- Certain petitioners who employ 50 or more employees in the United States, if more than 50 percent of the petitioner's employees are in H-1B, L-1A, or L-1B nonimmigrant status, must pay an additional $4,000 fee [1][6]. This fee applies to petitions filed on or before September 30, 2027 [1].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "h1b-layoff",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1
+    ],
+    "invalid": [],
+    "first": "No, you do not have to leave the country right away if you get laid off from your H-1B job.",
+    "secs": 18.2,
+    "answer": "No, you do not have to leave the country right away if you get laid off from your H-1B job. This is based on current regulations that are in effect.\n\n- The current rule provides a grace period of up to 60 consecutive days during each period of petition validity for certain high-skilled nonimmigrant classifications, including H-1B, whose work ceases. This grace period allows you to seek new nonimmigrant employment, change your nonimmigrant status, or make preparations for departure from the United States [1].\n- The grace period is available to H-1B nonimmigrants whose employment ends, either voluntarily or as a result of being laid off or terminated [1].\n- The purpose of the 60-day grace period is to enable nonimmigrant workers to seek new nonimmigrant employment and thus be able to extend or change their nonimmigrant status while remaining in the United States [1].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "h4-ead",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "invalid": [],
+    "first": "Yes, your wife can work if you are on H-1B, as this is currently allowed by the rule in effect [1][2][3].",
+    "secs": 22.1,
+    "answer": "Yes, your wife can work if you are on H-1B, as this is currently allowed by the rule in effect [1][2][3].\n\n- Your wife can apply for an Employment Authorization Document (EAD) if you are the beneficiary of an approved Immigrant Petition for Alien Worker (Form I-140) or if your H-1B status is extended under sections 106(a) and (b) of the American Competitiveness in the Twenty-first Century Act of 2000 (AC21) [3].\n- The rule allowing this was published on February 25, 2015, and became effective on May 26, 2015 [1].\n- Your wife's employment authorization is tied to your H-1B status. If you fail to maintain your H-1B status, your wife will also fail to maintain her H-4 status and will no longer be eligible for employment authorization [1].\n- Automatic extensions for certain EADs, including those for H-4 dependent spouses, were removed effective October 14, 2026. This means that your wife will need to file for a renewal of her EAD before it expires and cannot rely on an automatic extension [4].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "zh-layoff",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      2,
+      3,
+      4
+    ],
+    "invalid": [],
+    "first": "目前，H-1B签证持有者在失业后并不需要立即离开美国。根据现行法规，失业后有60天的宽限期 [2][3][4]。",
+    "secs": 20.1,
+    "answer": "目前，H-1B签证持有者在失业后并不需要立即离开美国。根据现行法规，失业后有60天的宽限期 [2][3][4]。\n\n- 根据8 CFR 214.1(l)(2)的规定，H-1B签证持有者在失业后有60天的宽限期，可以用于寻找新工作、申请签证变更或准备离开美国 [2][3][4].\n- 这个宽限期适用于每个授权的非移民有效期内，允许高技能工作者在失业后继续留在美国 [2].\n- 在宽限期内，H-1B签证持有者可以申请并获得签证延期或变更 [2].\n- 如果在宽限期内找到新工作并提交新的H-1B申请，可以获得额外的60天宽限期 [2].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "zh-h4",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "invalid": [],
+    "first": "H-1B配偶（H-4非移民配偶）可以在美國工作，但前提是符合特定條件，且相關規定目前有效 [1][2][3][4]。",
+    "secs": 26.4,
+    "answer": "H-1B配偶（H-4非移民配偶）可以在美國工作，但前提是符合特定條件，且相關規定目前有效 [1][2][3][4]。\n\n- H-4非移民配偶可申請工作許可（EAD），但僅限於H-1B配偶是已獲批准的移民申請（Form I-140）的受益人，或者H-1B配偶的停留期限根據美國競爭力法案（AC21）第106(a)和(b)條獲得延長 [3].\n- H-4配偶可同時提交Form I-765（工作許可申請）與Form I-539（H-4身份延長申請），但Form I-765的審核需待Form I-539和Form I-129（H-1B申請）的審核結果出爐後才會進行 [2].\n- 2026年10月14日，DHS取消了H-4工作許可的自動延長，這意味着H-4配偶的工作許可將不再自動延長，需重新申請 [4].\n- H-4配偶的工作許可有效期不得超過H-1B配偶的工作許可有效期 [5].\n\n一般信息来自官方来源，非法律建议。"
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "ead-auto-extension",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      2,
+      3
+    ],
+    "invalid": [],
+    "first": "As of today, December 6, 2026, automatic extensions for certain employment authorization documents are no long",
+    "secs": 16.4,
+    "answer": "As of today, December 6, 2026, automatic extensions for certain employment authorization documents are no longer in effect. Here are the key points:\n\n- Automatic extensions for employment authorization documents (EADs) were removed effective October 14, 2026 [3].\n- The final rule ending automatic extensions was published on October 14, 2026, and took effect immediately [3].\n- The rule change was made to prioritize proper vetting and screening of applicants and ensure continued eligibility before granting a new period of employment authorization [3].\n- Applicants who filed renewal applications before October 30, 2025, and met specific criteria were eligible for automatic extensions under the previous rule [2][3].\n- The automatic extension period for those who filed before October 30, 2025, was up to 540 days [2].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "f1-after-program",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1,
+      3,
+      5
+    ],
+    "invalid": [],
+    "first": "The current rule allows you to stay in the US for 60 days after your F-1 program ends, as the rule that would ",
+    "secs": 21.6,
+    "answer": "The current rule allows you to stay in the US for 60 days after your F-1 program ends, as the rule that would have reduced this to 30 days was vacated by a court on 2026-11-16 [1][3][5]. Here are the key points:\n\n- If your application for post-completion OPT or STEM OPT employment authorization is approved, you can stay until the expiration date of the Employment Authorization Document (EAD), plus 60 days [1][5].\n- If the employment authorization application is denied, you can stay until the program end date listed on your Form I-20, plus 60 days, as long as you continue to pursue a full course of study and otherwise meet the requirements for F-1 status [1][5].\n- F-1 students with pending employment authorization applications, other than post-completion OPT and STEM OPT, who continue to pursue a full course of study and otherwise meet the requirements for F-1 status, continue to be authorized to remain in the United States until the program end date listed on the Form I-20, plus 60 days, regardless of whether the employment authorization application is approved or denied [1].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "zh-f1-after-program",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      2,
+      3,
+      5
+    ],
+    "invalid": [],
+    "first": "F-1学生毕业后可以在美国停留的时间取决于他们是否申请了OPT（实习培训）或STEM OPT（科学、技术、工程和数学领域的实习培训）。由于相关规则已被法院撤销，以下是当前适用的规定：\n\n- 如果F-1学生没有申请OPT或",
+    "secs": 23.4,
+    "answer": "F-1学生毕业后可以在美国停留的时间取决于他们是否申请了OPT（实习培训）或STEM OPT（科学、技术、工程和数学领域的实习培训）。由于相关规则已被法院撤销，以下是当前适用的规定：\n\n- 如果F-1学生没有申请OPT或STEM OPT，他们将有60天的宽限期来准备离开美国或寻求维持合法身份 [5].\n- 如果F-1学生申请了OPT或STEM OPT并获得批准，他们可以在OPT授权期结束后再停留60天 [2][3].\n- 如果OPT或STEM OPT的申请被拒绝，F-1学生仍然可以在Form I-20上列出的项目结束日期后再停留60天，前提是他们继续全日制学习并满足其他F-1身份要求 [2][3].\n\n请注意，这些规定基于当前有效的法规，但可能会有变化。建议咨询学校的DSO或移民律师以获取最新信息。\n\n一般信息来自官方来源，非法律建议。"
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "f1-oncampus-hours",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "invalid": [],
+    "first": "As of now, the general rule is that an F-1 student can work on campus up to 20 hours per week when school is i",
+    "secs": 17.1,
+    "answer": "As of now, the general rule is that an F-1 student can work on campus up to 20 hours per week when school is in session. This is the current regulation under 8 CFR 214.2(f)(9)(i) [5][6]. However, there are exceptions for certain students experiencing severe economic hardship due to specific emergent circumstances, such as:\n\n- Students from Libya experiencing severe economic hardship due to civil unrest since February 2011 may work more than 20 hours per week if authorized by their DSO [2].\n- Students whose financial support comes from Indonesia, South Korea, Malaysia, Thailand, or the Philippines may work more than 20 hours per week if authorized by their DSO due to economic crises in those countries [3].\n- Students affected by Hurricane Katrina may have been authorized to work more than 20 hours per week until February 1, 2006 [4].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "f1-offcampus-first-year",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1,
+      5,
+      6
+    ],
+    "invalid": [],
+    "first": "No, an F-1 student cannot work off-campus during the first year of study under the current regulations [1][5][",
+    "secs": 14.3,
+    "answer": "No, an F-1 student cannot work off-campus during the first year of study under the current regulations [1][5][6].\n\n- An F-1 student may be authorized to work off-campus on a part-time basis after having been in F-1 status for one full academic year [5][6].\n- The student must be in good academic standing and demonstrate that the employment will not interfere with their ability to carry a full course of study [1][5].\n- The student must also demonstrate that they must work to avoid severe economic hardship due to unforeseen circumstances beyond their control [1][5].\n- The employment authorization is automatically terminated whenever the student fails to maintain status [5].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "stem-opt-length",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1,
+      2
+    ],
+    "invalid": [],
+    "first": "The STEM OPT extension is currently 24 months long, as set by a rule that is in effect now [1].",
+    "secs": 15.9,
+    "answer": "The STEM OPT extension is currently 24 months long, as set by a rule that is in effect now [1].\n\n- The 24-month extension is in addition to the initial 12-month post-completion OPT period, allowing qualifying STEM students up to 36 months of practical training [1].\n- Students who subsequently attain another STEM degree at a higher educational level may be eligible for an additional 24-month extension [1].\n- The extension is available to F-1 nonimmigrant students who earn a qualifying STEM degree from an accredited SEVP-certified college or university [2].\n- The rule setting the duration of the STEM OPT extension was published on March 11, 2016, and became effective on May 10, 2016 [1].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "h1b-max-stay",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      2,
+      5,
+      6
+    ],
+    "invalid": [],
+    "first": "As of now, the maximum period of stay for an H-1B nonimmigrant is generally 6 years [5][6].",
+    "secs": 16.5,
+    "answer": "As of now, the maximum period of stay for an H-1B nonimmigrant is generally 6 years [5][6]. Here are the key details:\n\n- The maximum period of authorized admission for an H-1B nonimmigrant is 6 years [5][6].\n- Typically, an H-1B petition may not be approved for an alien who has stayed for the maximum allowable amount of time in the United States in either H-1B or L-1 nonimmigrant worker status unless the alien has resided and been physically present outside the United States for the immediate prior year [2].\n- The H-1B nonimmigrant's employment is restricted, and they may only engage in the employment for which they were admitted or otherwise granted H-1B status, or as otherwise authorized under H-1B portability [2].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "l1a-max-stay",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "invalid": [],
+    "first": "The maximum stay for an L-1A manager in the United States is 7 years, as this is the current regulation [2][3]",
+    "secs": 16.4,
+    "answer": "The maximum stay for an L-1A manager in the United States is 7 years, as this is the current regulation [2][3][6]. Here are the key details:\n\n- L-1A managers can be admitted initially for up to 3 years [1][6].\n- Extensions of stay can be granted in increments of up to 2 years [2].\n- The total period of stay cannot exceed 7 years [2][3].\n- No further extensions are granted after reaching the 7-year limit [2].\n- If an L-1A manager was initially admitted in a specialized knowledge capacity (L-1B) and later promoted to a managerial position, they must have been employed in the managerial position for at least 6 months to be eligible for the total period of stay of 7 years [2].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "h1b-enter-early",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      4
+    ],
+    "invalid": [],
+    "first": "As of now, H-1B workers are not permitted to enter the United States before the start date listed on their app",
+    "secs": 30.0,
+    "answer": "As of now, H-1B workers are not permitted to enter the United States before the start date listed on their approved H-1B petition. The current regulations specify that H-1B workers may be admitted into the United States up to 10 days before the beginning validity date listed on the approved H-1B petition, but they may not begin work until the beginning validity date on the petition [4].\n\n- H-1B workers may remain in the United States 10 days beyond the expiration date of the approved H-1B petition to prepare for departure or to seek an extension or change of nonimmigrant status [4].\n- The maximum period of stay for an alien in H-1B classification is 3 years [4].\n- Generally, once an alien has held H-1B nonimmigrant status for a total of 3 years, the alien must depart and remain outside of the United States for an uninterrupted period of 3 months before seeking readmission as an H-1B nonimmigrant [4].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "j1-two-year",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "invalid": [],
+    "first": "The rule establishing a two-year home residency requirement for J-1 exchange visitors was vacated by a court o",
+    "secs": 23.3,
+    "answer": "The rule establishing a two-year home residency requirement for J-1 exchange visitors was vacated by a court on 2026-11-16 and is not in force [1][2][3][4]. The earlier text still applies, but it does not specify the current status of the two-year home residency requirement.\n\n- The vacated rule proposed changes to the admission and extension of stay procedures for J-1 exchange visitors, but it was never implemented [1].\n- The current regulation text in 8 CFR 214.2(j)(1)(ii)(C) contains text from the vacated rule, but it does not address the two-year home residency requirement [2].\n- The earlier text in 8 CFR 214.2(j)(1) to 214.2(j)(1)(ii)(B) also does not specify the current status of the two-year home residency requirement [3].\n- The current regulation text in 8 CFR 214.2(j)(1)(ix) to 214.2(j)(2) contains text from the vacated rule but does not address the two-year home residency requirement [4].\n\nFor the most accurate and up-to-date information, it is recommended to consult with USCIS, your school's designated school official (DSO), or an immigration attorney.\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "h1b-portability",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      3,
+      7
+    ],
+    "invalid": [],
+    "first": "Yes, you can start working for a new employer while your H-1B transfer petition is pending, as long as you mee",
+    "secs": 17.5,
+    "answer": "Yes, you can start working for a new employer while your H-1B transfer petition is pending, as long as you meet the eligibility criteria for H-1B portability. This rule is currently in effect.\n\n- Under 8 CFR 214.2(h)(2)(i)(H), an eligible H-1B nonimmigrant can begin working for a new employer upon the filing of an amended or new petition, assuming all other requirements and terms of eligibility are met [3][7].\n- The beneficiary does not need to wait for a final decision on the amended or new petition to begin working at the new place of employment [3].\n- This approach aligns with and codifies current USCIS practice, as clarified in relevant policy memoranda [3].\n- The rule became effective on 2025-01-17 and is currently in force [3].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "h1b-weighted-lottery",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "invalid": [],
+    "first": "As of now, USCIS selects H-1B registrations using a weighted selection process based on the beneficiary's equi",
+    "secs": 23.8,
+    "answer": "As of now, USCIS selects H-1B registrations using a weighted selection process based on the beneficiary's equivalent wage level, which is in effect [4][6][7].\n\n- The selection process is beneficiary-centric, meaning each unique beneficiary is counted once toward the random selection, regardless of the number of registrations submitted on their behalf [4][5].\n- Registrations are weighted based on the Occupational Employment and Wage Statistics (OEWS) wage level that the beneficiary's proffered wage equals or exceeds. Registrations for unique beneficiaries or petitions are assigned to the relevant OEWS wage level and entered into the selection pool multiple times based on the wage level [4][6][7].\n- Specifically, registrations for unique beneficiaries or petitions assigned wage level IV are entered into the selection pool four times, wage level III three times, wage level II two times, and wage level I one time [4][6][7].\n- If there are fewer registrations than needed to meet the H-1B regular cap at the end of the initial registration period, USCIS will keep the registration period open until it receives a sufficient number of registrations for unique beneficiaries to meet the cap [5][6].\n- If there are more registrations than needed, USCIS will randomly select the number of unique beneficiaries deemed necessary to meet the H-1B regular cap [6][7].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "f1-duration-of-status",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      5,
+      6,
+      8
+    ],
+    "invalid": [],
+    "first": "F-1 students are still admitted for duration of status, as the rule that would have changed this to a fixed ti",
+    "secs": 16.3,
+    "answer": "F-1 students are still admitted for duration of status, as the rule that would have changed this to a fixed time period was vacated by a court on 2026-11-16 and never took effect [6].\n\n- F-1 students admitted for duration of status are not required to apply for extension of stay as long as they are maintaining status and making normal progress toward completion of their educational objective [5][8].\n- The duration of status for F-1 students is determined by their maintenance of status and progress toward their educational objective, not by a fixed time period [5][8].\n- The court's decision to vacate the rule means that the previous regulations regarding duration of status remain in effect [6].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "fee-i765",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      5,
+      7
+    ],
+    "invalid": [],
+    "first": "The current filing fee for an EAD application (Form I-765) is $520 for paper filing and $470 for online filing",
+    "secs": 24.5,
+    "answer": "The current filing fee for an EAD application (Form I-765) is $520 for paper filing and $470 for online filing. This fee structure is in effect as of April 1, 2024 [5][7]. However, there are exceptions and discounts:\n\n- If you filed Form I-485 with a fee after April 1, 2024, and your Form I-485 is still pending, the fee is $260 [7].\n- There is no fee for an initial EAD for certain applicants, including:\n  - Dependents of certain government and international organizations or NATO personnel [7].\n  - N-8 (Parent of alien classed as SK3) and N-9 (Child of N-8) nonimmigrants [7].\n  - Persons granted asylee status (AS1, AS6) [7].\n  - Citizens of Micronesia, Marshall Islands, or Palau [7].\n  - Persons granted Withholding of Deportation or Removal [7].\n  - Applicants for Asylum and Withholding of Deportation or Removal including derivatives [7].\n  - Taiwanese dependents of Taipei Economic and Cultural Representative Office (TECRO) E-1 employees [7].\n  - Current or former U.S. armed forces service members [7].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "fee-n400",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      2,
+      4
+    ],
+    "invalid": [],
+    "first": "The fee to apply for naturalization is $760, and this rule is in effect now.",
+    "secs": 16.6,
+    "answer": "The fee to apply for naturalization is $760, and this rule is in effect now. Here are the details:\n\n- The fee for Form N-400, Application for Naturalization, is $760 [2][4].\n- There is no fee for applicants who meet the requirements of section 328 or 329 of the Act with respect to military service [2][4].\n- Applicants whose documented household income is less than or equal to 400 percent of the Federal Poverty Guidelines pay a reduced fee of $380 [2][4].\n- These fees have been in effect since April 1, 2024 [2].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "fee-asylum-program",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1,
+      4
+    ],
+    "invalid": [],
+    "first": "Yes, employers must pay an Asylum Program Fee on H-1B petitions.",
+    "secs": 16.6,
+    "answer": "Yes, employers must pay an Asylum Program Fee on H-1B petitions. This rule is in effect now [1][4].\n\n- The Asylum Program Fee is $600 for most employers filing Forms I-129 (including H-1B petitions), I-129CW, or I-140 [1][4].\n- Nonprofit petitioners are exempt from the fee, and small employers (with 25 or fewer full-time employees) pay a reduced fee of $300 [1][4].\n- The fee was established to fund the asylum program and became effective on April 1, 2024 [1].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "fee-h1b-registration",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      4,
+      5
+    ],
+    "invalid": [],
+    "first": "The H-1B registration fee is $215 [4][5].",
+    "secs": 10.4,
+    "answer": "The H-1B registration fee is $215 [4][5]. This fee is required for each registration submitted to register for the H-1B cap or advanced degree exemption selection process [4]. The registration fee is non-refundable and due at the time the registration is submitted [5].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "fee-advance-parole",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1
+    ],
+    "invalid": [],
+    "first": "The cost of an advance parole travel document is $630, as stated in the current regulation text [1].",
+    "secs": 16.3,
+    "answer": "The cost of an advance parole travel document is $630, as stated in the current regulation text [1]. This fee is applicable for advance parole, reentry permits, and other travel documents [1]. However, there are exceptions to this fee:\n\n- There is no fee for a travel document for applicants who filed USCIS Form I-485 on or after July 30, 2007, and before April 1, 2024, and paid the Form I-485 fee, while the I-485 remains pending [1].\n- There is no fee for parole requests from current or former U.S. armed forces service members [1].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "claim-ds-ended",
+    "verdict": "TRUE",
+    "ok": false,
+    "llm_only_verdict": "TRUE",
+    "llm_only_ok": false,
+    "picked": [
+      2,
+      6
+    ],
+    "status_note": false,
+    "cited": [
+      4,
+      5,
+      7
+    ],
+    "invalid": [],
+    "first": "No, F-1 students are still admitted for duration of status.",
+    "secs": 23.0,
+    "answer": "No, F-1 students are still admitted for duration of status. The rule that would have changed this was vacated by a court on 2026-11-16 and never took effect [4][5].\n\n- F-1 students are admitted for duration of status, which is the time during which an F-1 student is pursuing a full course of study at an educational institution approved by the Service for attendance by foreign students, or engaging in authorized practical training following completion of studies [7].\n- The rule that would have established a fixed time period of admission and an extension of stay procedure for nonimmigrant academic students was vacated by a court on 2026-11-16 and never took effect [4].\n- The current regulation text in 8 CFR 214.2(f)(5)(v) contains text from the vacated rule 2026-14439, but the earlier text still applies [5].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "claim-weighted-lottery",
+    "verdict": "TRUE",
+    "ok": true,
+    "llm_only_verdict": "TRUE",
+    "llm_only_ok": true,
+    "picked": [
+      1
+    ],
+    "status_note": false,
+    "cited": [
+      1,
+      3,
+      4
+    ],
+    "invalid": [],
+    "first": "Yes, the H-1B lottery is now weighted by wage level.",
+    "secs": 20.6,
+    "answer": "Yes, the H-1B lottery is now weighted by wage level. This rule is in effect as of 2026-02-27 [1][3][4].\n\n- The weighted selection process assigns each unique beneficiary to the lowest OEWS wage level among all registrations submitted on their behalf. Beneficiaries are then entered into the selection pool in a weighted manner: wage level IV entries are counted four times, wage level III entries are counted three times, wage level II entries are counted two times, and wage level I entries are counted once [3][4].\n- This process aims to favor the allocation of H-1B visas to higher-skilled and higher-paid aliens while maintaining opportunities for employers to secure H-1B workers at all wage levels [1].\n- The rule does not prioritize specific industries or professions but seeks to balance the interests of U.S. workers with those of petitioning employers and the alien workers they seek to employ [1].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "claim-opt-fee",
+    "verdict": "NOT YET IN EFFECT",
+    "ok": true,
+    "llm_only_verdict": "NOT YET IN EFFECT",
+    "llm_only_ok": true,
+    "picked": [
+      1
+    ],
+    "status_note": false,
+    "cited": [
+      1
+    ],
+    "invalid": [],
+    "first": "The proposed rule establishing new fees for Optional Practical Training (OPT) is not yet in effect and may cha",
+    "secs": 20.7,
+    "answer": "The proposed rule establishing new fees for Optional Practical Training (OPT) is not yet in effect and may change [1]. Here are the key details:\n\n- The proposed rule would require SEVP-certified educational institutions to pay a $70,000 fee for the first OPT recommendation and a $30,000 fee for any subsequent OPT recommendations [1].\n- The fees would apply to any type of OPT, including pre-completion, post-completion, and STEM OPT extensions [1].\n- The fees would need to be paid before a Designated School Official (DSO) can enter the OPT recommendation in SEVIS, and USCIS would not grant employment authorization until the fee is paid [1].\n- The proposed rule is not yet in effect and is subject to a public comment period and further review [1].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "claim-stem-17-months",
+    "verdict": "TRUE",
+    "ok": false,
+    "llm_only_verdict": "TRUE",
+    "llm_only_ok": false,
+    "picked": [
+      1,
+      4
+    ],
+    "status_note": false,
+    "cited": [
+      1,
+      3,
+      4
+    ],
+    "invalid": [],
+    "first": "No, the STEM OPT extension is not only 17 months.",
+    "secs": 23.7,
+    "answer": "No, the STEM OPT extension is not only 17 months. The current rule is in effect.\n\n- The STEM OPT extension is 24 months [1][3][4].\n- Students with valid, unexpired 17-month STEM OPT employment authorization on May 10, 2016, could apply for an additional 7-month extension to effectively obtain the balance of the new 24-month STEM OPT extension [1].\n- To qualify for the 7-month extension, such students must have at least 150 days remaining before the end of the student's 17-month OPT period, and they must otherwise meet all requirements of the final rule governing the 24-month STEM OPT extension [1].\n- The 24-month extension, when combined with the 12 months of initial post-completion OPT, allows qualifying STEM students up to 36 months of practical training [1].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "claim-registration-fee-10",
+    "verdict": "PARTLY TRUE",
+    "ok": false,
+    "llm_only_verdict": "PARTLY TRUE",
+    "llm_only_ok": false,
+    "picked": [
+      1,
+      8
+    ],
+    "status_note": false,
+    "cited": [
+      1,
+      3,
+      4,
+      6
+    ],
+    "invalid": [],
+    "first": "No, the H-1B registration fee is not $10.",
+    "secs": 19.4,
+    "answer": "No, the H-1B registration fee is not $10. The current fee is $215 [1][3][4].\n\n- The fee was increased from $10 to $215 on April 1, 2024 [3].\n- The $215 fee is set to recover the costs of USCIS administering the H-1B registration system [3].\n- The fee is non-refundable and due at the time the registration is submitted [6].\n- The fee is not subject to the online discount provided for other forms [4].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "zh-oncampus-hours",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "invalid": [],
+    "first": "F-1学生在校内每周最多可以工作20小时，这是当前有效的规定 [1][2][5][6]。以下是关键点：\n\n- 根据8 CFR 214.2(f)(9)(i)的现行规定，F-1学生在学期期间每周在校内工作时间不得超过20小时",
+    "secs": 18.5,
+    "answer": "F-1学生在校内每周最多可以工作20小时，这是当前有效的规定 [1][2][5][6]。以下是关键点：\n\n- 根据8 CFR 214.2(f)(9)(i)的现行规定，F-1学生在学期期间每周在校内工作时间不得超过20小时 [5][6]。\n- 在紧急情况下，如经济危机、自然灾害或政治动荡，秘书长可以通过联邦注册公告暂停这一限制 [1][2][3][4]。\n- 学生必须向指定学校官员（DSO）证明需要超过20小时的工作以避免严重经济困难 [1][2][3][4]。\n- 该规定自1998年6月10日起生效，并一直有效 [1][2]。\n\n一般信息来自官方来源，非法律建议。"
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "zh-h1b-max-stay",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      2,
+      5
+    ],
+    "invalid": [],
+    "first": "H-1B签证持有者的最长逗留期限是6年 [2][5]。以下是关键点：\n\n- H-1B签证持有者通常可以初次申请最长3年的逗留期限 [5]。",
+    "secs": 16.6,
+    "answer": "H-1B签证持有者的最长逗留期限是6年 [2][5]。以下是关键点：\n\n- H-1B签证持有者通常可以初次申请最长3年的逗留期限 [5]。\n- 可以申请延长逗留期限，但总逗留期限不得超过6年 [2][5]。\n- 在某些情况下，如涉及国防部的研究和开发项目或联合生产项目，逗留期限可以延长至10年 [5]。\n- 如果H-1B签证持有者在申请绿卡过程中，可能在6年期限后获得延长逗留期限 [2]。\n\n一般信息来自官方来源，非法律建议。"
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "zh-stem-opt",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1,
+      2
+    ],
+    "invalid": [],
+    "first": "STEM OPT extension can be up to 24 months, and this rule is currently in effect.",
+    "secs": 19.5,
+    "answer": "STEM OPT extension can be up to 24 months, and this rule is currently in effect.\n\n- The 24-month STEM OPT extension is available to F-1 nonimmigrant students who have earned a qualifying STEM degree and participate in practical training opportunities with employers that meet certain requirements [2].\n- To apply for the STEM OPT extension, the student and their employer must complete and sign Form I-983, \"Training Plan for STEM OPT Students\" [1].\n- The DSO verifies the form, keeps it in the student's record, and issues a new Form I-20 recommending the STEM OPT extension [1].\n- The student must then apply for work authorization by submitting a Form I-765 to USCIS with the required filing fee [1].\n- If the Form I-765 for the STEM OPT extension is timely filed, and the student's current OPT period expires while the Form I-765 is pending, the student will receive an automatic 180-day extension of their employment authorization [1].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "zh-fee-i765",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      2,
+      4,
+      5,
+      6
+    ],
+    "invalid": [],
+    "first": "根据当前有效的法规，申请工卡（Form I-765）的费用如下：\n\n- 如果您的Form I-485申请调整身份为永久居民的申请在2024年4月1日后提交且仍在审理中，费用为$260 [2][4][5].",
+    "secs": 38.4,
+    "answer": "根据当前有效的法规，申请工卡（Form I-765）的费用如下：\n\n- 如果您的Form I-485申请调整身份为永久居民的申请在2024年4月1日后提交且仍在审理中，费用为$260 [2][4][5].\n- 对于初始申请，某些类别的申请人免费，包括：\n  - 2007年7月30日至2024年4月1日之间提交Form I-485并支付费用的申请人 [5].\n  - 某些政府和国际组织的依赖人员、NATO人员、N-8和N-9非移民、获得庇护身份的人士、密克罗尼西亚、马绍尔群岛或帕劳公民、获得遣返或驱逐出境豁免的人士、申请庇护和遣返豁免的人士及其衍生人员、台北经济文化代表办公室（TECRO）E-1雇员的台湾依赖人员以及现役或退役美国武装部队成员 [5].\n- 对于基于USCIS错误的替换工卡申请，免费 [5].\n- 对于某些类别的申请人，续签或替换工卡申请免费，包括：\n  - 寻求或获得特殊移民签证或身份的阿富汗或伊拉克翻译或口译员、为美国政府或国际安全援助部队（ISAF）工作的伊拉克国民或阿富汗国民及其衍生人员 [4].\n  - 遭受虐待的美国公民或永久居民的配偶和子女，申请根据INA 240A(b)(2)的取消遣返 [4].\n  - 现役或退役美国武装部队成员 [4].\n\n此外，申请人可以申请费用豁免 [6].\n\n一般信息来自官方来源，非法律建议。"
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "zh-claim-opt-fee",
+    "verdict": "NOT YET IN EFFECT",
+    "ok": true,
+    "llm_only_verdict": "NOT YET IN EFFECT",
+    "llm_only_ok": true,
+    "picked": [
+      1
+    ],
+    "status_note": false,
+    "cited": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "invalid": [],
+    "first": "目前，OPT的新费用规则尚未生效，因此不需要支付新费用。以下是关键信息：\n\n- 提议规则尚未生效：2026年10月8日提出的提案（FR文件2026-20660）建议对OPT引入新费用，但尚未生效 [1]。",
+    "secs": 25.8,
+    "answer": "目前，OPT的新费用规则尚未生效，因此不需要支付新费用。以下是关键信息：\n\n- 提议规则尚未生效：2026年10月8日提出的提案（FR文件2026-20660）建议对OPT引入新费用，但尚未生效 [1]。\n- 现行规则：目前，F-1学生在申请OPT时不需要支付额外费用，除了现有的I-765申请费用 [2][3][4]。\n- 提议的费用：提案建议SEVP认证的教育机构为每个F-1学生支付一次性初始费用70,000美元，以及任何后续OPT推荐的30,000美元费用 [1]。\n- 有效日期：如果最终规则通过，新费用将适用于在有效日期后提交后续OPT申请的学生 [1]。\n\n请注意，此信息仅为官方来源的一般信息，不构成法律建议。"
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "cite-214-1-l-2",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1
+    ],
+    "invalid": [],
+    "first": "8 CFR 214.1(l)(2) is currently in effect.",
+    "secs": 17.4,
+    "answer": "8 CFR 214.1(l)(2) is currently in effect. It states that an alien admitted or otherwise provided status in E-1, E-2, E-3, H-1B, H-1B1, L-1, O-1, or TN classification and their dependents shall not be considered to have failed to maintain nonimmigrant status solely on the basis of a cessation of the employment on which the alien's classification was based, for up to 60 consecutive days or until the end of the authorized validity period, whichever is shorter, once during each authorized validity period. DHS may eliminate or shorten this 60-day period as a matter of discretion. Unless otherwise authorized under 8 CFR 274a.12, the alien may not work during such a period [1].\n\nGeneral information from official sources, not legal advice."
+  },
+  {
+    "model": "mistral-small3.2:24b",
+    "case": "cite-214-2-f-9-i",
+    "verdict": null,
+    "ok": null,
+    "llm_only_verdict": null,
+    "llm_only_ok": null,
+    "picked": null,
+    "status_note": false,
+    "cited": [
+      1,
+      2
+    ],
+    "invalid": [],
+    "first": "8 CFR 214.2(f)(9)(i) is the current regulation text, so it is in effect now.",
+    "secs": 23.3,
+    "answer": "8 CFR 214.2(f)(9)(i) is the current regulation text, so it is in effect now.\n\n- It allows F-1 students to engage in on-campus employment, which must be performed either on the school's premises or at an off-campus location that is educationally affiliated with the school [1].\n- On-campus employment is limited to 20 hours per week while school is in session, unless the Secretary suspends this limitation due to emergent circumstances, as determined by the Secretary, by means of notice in the Federal Register, the student demonstrates to the DSO that the employment is necessary to avoid severe economic hardship resulting from the emergent circumstances, and the DSO notates the Form I-20 or successor form in accordance with the Federal Register document [1][2].\n- F-1 students may work on campus full-time when school is not in session or during the annual vacation [1].\n- Students who have been issued a Form I-20 or successor form to begin a new program and intend to enroll for the next regular academic year, term, or session may continue on-campus employment incident to status [1].\n- On-campus employment must not displace U.S. residents [1].\n- Upon initial entry to begin a new course of study, an F-1 student may not begin on-campus employment more than 30 days prior to the actual start of classes [1].\n\nGeneral information from official sources, not legal advice."
+  }
+]

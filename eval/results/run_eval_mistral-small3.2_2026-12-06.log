@@ -1,0 +1,64 @@
+nohup: ignoring input
+ Container immigration-rag-qdrant  Running
+ Container immigration-rag-ollama  Running
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 19870.27it/s]
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/cross-encoder/ms-marco-MiniLM-L-6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'cross-encoder/ms-marco-MiniLM-L-6-v2'.
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 4099.58it/s]
+ok    h1b-new-fee                sources=9 retrieve=177.6s (rewrite 171.1s) answer=27.2s total=204.9s  not retrieved: ['2020-16389']
+ok    fee-schedule-2020          sources=8 retrieve=6.0s (rewrite 3.4s) answer=21.4s total=27.4s
+FAIL  h1b-petition-fee           sources=8 retrieve=3.9s (rewrite 2.8s) answer=19.0s total=22.9s  not retrieved: ['2020-16389']
+        - expected text '$780' not in sources
+ok    h1b-layoff                 sources=6 retrieve=5.3s (rewrite 3.5s) answer=20.4s total=25.7s
+ok    h4-ead                     sources=5 retrieve=4.1s (rewrite 2.6s) answer=20.5s total=24.6s
+ok    zh-layoff                  sources=4 retrieve=4.1s (rewrite 3.1s) answer=22.2s total=26.2s
+ok    zh-h4                      sources=5 retrieve=4.3s (rewrite 3.2s) answer=37.9s total=42.2s
+ok    ead-auto-extension         sources=4 retrieve=5.5s (rewrite 3.4s) answer=17.3s total=22.8s
+ok    f1-after-program           sources=5 retrieve=4.7s (rewrite 3.3s) answer=21.3s total=26.0s
+ok    zh-f1-after-program        sources=5 retrieve=5.0s (rewrite 3.8s) answer=24.2s total=29.2s
+ok    f1-oncampus-hours          sources=6 retrieve=4.0s (rewrite 3.0s) answer=17.5s total=21.5s
+ok    f1-offcampus-first-year    sources=6 retrieve=4.3s (rewrite 3.5s) answer=16.2s total=20.5s
+ok    stem-opt-length            sources=5 retrieve=3.7s (rewrite 3.1s) answer=15.2s total=18.9s  not retrieved: ['E8-7427', 'E9-12861']
+ok    h1b-max-stay               sources=6 retrieve=4.9s (rewrite 3.7s) answer=17.0s total=21.9s
+ok    l1a-max-stay               sources=6 retrieve=4.3s (rewrite 3.4s) answer=13.9s total=18.3s
+FAIL  h1b-enter-early            sources=7 retrieve=4.8s (rewrite 3.4s) answer=15.6s total=20.3s
+        - expected text 'up to 10 days before the validity period begins' not in sources
+FAIL  j1-two-year                sources=6 retrieve=4.5s (rewrite 3.2s) answer=17.8s total=22.3s
+        - expected text 'two-year foreign-residence' not in sources
+FAIL  h1b-portability            sources=7 retrieve=4.1s (rewrite 3.2s) answer=17.2s total=21.3s
+        - expected text 'authorized to start concurrent or new employment' not in sources
+ok    h1b-weighted-lottery       sources=6 retrieve=3.6s (rewrite 2.6s) answer=23.4s total=27.0s
+ok    f1-duration-of-status      sources=9 retrieve=5.0s (rewrite 3.5s) answer=16.9s total=22.0s
+ok    fee-i765                   sources=9 retrieve=5.4s (rewrite 3.7s) answer=21.0s total=26.4s
+ok    fee-n400                   sources=6 retrieve=4.1s (rewrite 3.1s) answer=16.5s total=20.6s
+ok    fee-asylum-program         sources=7 retrieve=4.2s (rewrite 2.9s) answer=17.0s total=21.2s
+ok    fee-h1b-registration       sources=6 retrieve=5.2s (rewrite 4.3s) answer=10.4s total=15.6s  not retrieved: ['2019-24292']
+ok    fee-advance-parole         sources=7 retrieve=4.5s (rewrite 3.3s) answer=17.4s total=21.9s
+FAIL  claim-ds-ended             sources=8 retrieve=4.3s (rewrite 2.9s) answer=22.2s total=26.5s
+        - verdict TRUE, expected one of ['VACATED BY A COURT', 'FALSE']
+ok    claim-weighted-lottery     sources=4 retrieve=3.7s (rewrite 2.4s) answer=18.0s total=21.7s
+ok    claim-opt-fee              sources=7 retrieve=4.2s (rewrite 2.3s) answer=22.0s total=26.2s
+FAIL  claim-stem-17-months       sources=6 retrieve=3.9s (rewrite 2.9s) answer=23.6s total=27.5s
+        - verdict TRUE, expected one of ['OUTDATED', 'FALSE']
+FAIL  claim-registration-fee-10  sources=9 retrieve=5.0s (rewrite 3.6s) answer=19.9s total=25.0s
+        - verdict PARTLY TRUE, expected one of ['OUTDATED', 'FALSE']
+ok    zh-oncampus-hours          sources=6 retrieve=3.5s (rewrite 2.8s) answer=15.8s total=19.4s
+ok    zh-h1b-max-stay            sources=6 retrieve=4.2s (rewrite 3.4s) answer=16.5s total=20.7s
+ok    zh-stem-opt                sources=4 retrieve=4.1s (rewrite 3.4s) answer=20.6s total=24.6s
+ok    zh-fee-i765                sources=9 retrieve=4.3s (rewrite 3.4s) answer=22.5s total=26.8s
+ok    zh-claim-opt-fee           sources=6 retrieve=4.3s (rewrite 2.9s) answer=22.2s total=26.5s
+ok    cite-214-1-l-2             sources=7 retrieve=4.8s (rewrite 3.7s) answer=16.5s total=21.3s
+ok    cite-214-2-f-9-i           sources=6 retrieve=4.0s (rewrite 3.1s) answer=16.0s total=20.0s
+
+          ok  fail  skip
+  dev             9     1     0
+  test           21     6     0
+  chinese         8     0     0
+  citation        2     0     0
+  claim           4     3     0
+  current_rule   11     3     0
+  fee             5     1     0
+
+time per case: retrieval mean 9.1s, median 4.3s · answer mean 19.5s, median 18.0s · total mean 28.6s, median 22.8s
+
+7 failing case(s)
+
