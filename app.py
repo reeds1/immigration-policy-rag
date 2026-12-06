@@ -84,6 +84,14 @@ with st.sidebar:
     k = st.slider("Sources per answer", 4, 12, 8)
     if st.button("Clear chat"):
         st.session_state.pop("messages", None)
+    # The examples sit under the greeting while the chat is empty and here once it has started,
+    # so they stay clickable.
+    example = None
+    if len(st.session_state.get("messages", [])) > 1:
+        st.caption("Examples")
+        for i, ex in enumerate(EXAMPLES):
+            if st.button(ex, key=f"example-side-{i}", use_container_width=True):
+                example = ex
     st.divider()
     st.caption("Sources: Federal Register (rules, proposed rules, notices, public inspection) and 8 CFR via eCFR. "
                "Court rulings and the USCIS Policy Manual are not covered.")
@@ -115,11 +123,11 @@ for msg in st.session_state.messages:
         if msg.get("meta"):
             st.caption(msg["meta"])
 
-prompt = st.chat_input("e.g. Is it true H-1B petitions now carry a new fee?")
+prompt = st.chat_input("e.g. Is it true H-1B petitions now carry a new fee?") or example
 if len(st.session_state.messages) == 1:
     cols = st.columns(2)
     for i, ex in enumerate(EXAMPLES):
-        if cols[i % 2].button(ex, use_container_width=True):
+        if cols[i % 2].button(ex, key=f"example-main-{i}", use_container_width=True):
             prompt = ex
 
 if prompt:
@@ -165,3 +173,6 @@ if prompt:
         content += f"\n\n**Verdict:** {VERDICT_BADGE.get(final['verdict'], final['verdict'])}"
     st.session_state.messages.append({"role": "assistant", "content": content, "sources": final["sources"],
                                       "cited": final["cited"], "meta": meta})
+    # Redraw from the history so the page shows the layout for a started chat. Otherwise the
+    # example buttons drawn before the answer stay on screen, and a click on one is lost.
+    st.rerun()
