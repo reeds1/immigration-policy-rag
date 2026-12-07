@@ -249,10 +249,56 @@ def group_by_document(res: RetrievalResult) -> RetrievalResult:
     return dataclasses.replace(res, blocks=out)
 
 
+SIMPLE_WORD_RE = re.compile(r"^[A-Za-z0-9]+$")
+
+
+def text_fragment(text: str, min_words: int = 6, max_words: int = 10) -> str | None:
+    """A '#:~:text=' fragment for the first run of plain words in a passage.
+
+    Browsers (Chrome, Edge, Safari) scroll to and highlight that text on the page. Only
+    letters/digits words are used, so the phrase needs no escaping and matches the page
+    text even where punctuation or footnote marks differ.
+    """
+    for line in text.split("\n"):
+        if "·" in line:                   # header chunks: metadata line, not page text
+            continue
+        run: list[str] = []
+        for w in line.split():
+            if SIMPLE_WORD_RE.match(w):
+                run.append(w)
+                if len(run) == max_words:
+                    break
+            elif len(run) >= min_words:
+                break
+            else:
+                run = []
+        if len(run) >= min_words:
+            return "%20".join(run)
+    return None
+
+
+def passage_url(b) -> str | None:
+    """Link to the cited passage, not just the document.
+
+    eCFR: the paragraph anchor of the first paragraph in the chunk (#p-214.2(f)(9)(i)).
+    Federal Register: a text fragment from the passage (no stable paragraph ids there).
+    """
+    if not b.url:
+        return None
+    if "ecfr.gov" in b.url:
+        para = next((c for c in b.cites if "(" in c), None)
+        if para:
+            anchor = para.replace("8 CFR", "").strip().replace("(", "%28").replace(")", "%29")
+            return f"{b.url}#p-{anchor}"
+        return b.url
+    frag = text_fragment(b.text)
+    return f"{b.url}#:~:text={frag}" if frag else b.url
+
+
 def source_dicts(res: RetrievalResult) -> list[dict]:
     return [{"n": i, "doc_id": b.doc_id, "chunk_id": b.chunk_id, "label": b.label, "status": b.status,
-             "title": b.title, "heading": b.heading, "url": b.url, "role": b.role, "because_of": b.because_of,
-             "text": b.text}
+             "title": b.title, "heading": b.heading, "url": b.url, "passage_url": passage_url(b),
+             "cites": list(b.cites), "role": b.role, "because_of": b.because_of, "text": b.text}
             for i, b in enumerate(res.blocks, 1)]
 
 
