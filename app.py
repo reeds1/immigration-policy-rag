@@ -10,13 +10,15 @@ on the GPU VM that is Ollama (LLM_BASE_URL=http://ollama:11434/v1).
 
 from __future__ import annotations
 
+import html
+import re
 from concurrent.futures import ThreadPoolExecutor
 
 import streamlit as st
 
 from rag.answer import Answerer
 from rag.llm import LLM, LLMError
-from rag.retrieve import Retriever, data_as_of
+from rag.retrieve import Retriever, cite_range, data_as_of
 
 st.set_page_config(page_title="Immigration Policy RAG", page_icon="🗽")
 
@@ -61,6 +63,21 @@ def load() -> tuple[Answerer, ThreadPoolExecutor]:
     return pool.submit(make).result(), pool
 
 
+CITE_RE = re.compile(r"(?<!\[)\[(\d{1,2})\](?![(\]])")
+
+
+def link_citations(text: str, sources: list[dict]) -> str:
+    """Make each [n] in the answer a link to the passage it cites."""
+    urls = {s["n"]: s.get("passage_url") or s.get("url") for s in sources}
+    return CITE_RE.sub(lambda m: f"[[{m.group(1)}]]({urls[int(m.group(1))]})" if urls.get(int(m.group(1)))
+                       else m.group(0), text)
+
+
+def passage_name(s: dict) -> str:
+    heading = (s.get("heading") or "").split(" › ")[-1]
+    return cite_range(s.get("cites") or []) or (heading[:80] + ("…" if len(heading) > 80 else "")) or "passage"
+
+
 def show_sources(sources: list[dict], cited: list[int]) -> None:
     if not sources:
         return
@@ -75,6 +92,13 @@ def show_sources(sources: list[dict], cited: list[int]) -> None:
                      else f" · added: {s['role'].replace('_', ' ')} {s['because_of']}")
             st.markdown(f"{star}[{s['n']}]{star} {title} {badge}")
             st.caption(s["label"] + extra)
+            if s.get("passage_url"):
+                st.markdown(f"↳ [Open the cited passage: {passage_name(s)}]({s['passage_url']})")
+            if s.get("text"):
+                body = html.escape(s["text"].strip()).replace("\n", "<br>")
+                st.markdown(f"<details><summary>Show passage text</summary>"
+                            f"<div style='font-size:0.9em;opacity:0.85;padding:0.4em 0 0.8em'>{body}</div>"
+                            f"</details>", unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- sidebar
@@ -153,7 +177,7 @@ if prompt:
         except LLMError as e:
             st.error(f"The language model is not available: {e}")
             st.stop()
-        box.markdown(final["answer"])  # cleaned version: citations repaired, stray verdict line removed
+        box.markdown(link_citations(final["answer"], final["sources"]))  # cleaned version: citations repaired, stray verdict line removed
         if final.get("verdict"):
             st.markdown(f"**Verdict:** {VERDICT_BADGE.get(final['verdict'], final['verdict'])}")
             st.caption(f"Decided in code from the status of sources {final['verdict_basis']['supports']}: "
@@ -168,7 +192,7 @@ if prompt:
             meta += f" · searched also for: {', '.join(final['expanded_terms'][:6])}"
         st.caption(meta)
 
-    content = final["answer"]
+    content = link_citations(final["answer"], final["sources"])
     if final.get("verdict"):
         content += f"\n\n**Verdict:** {VERDICT_BADGE.get(final['verdict'], final['verdict'])}"
     st.session_state.messages.append({"role": "assistant", "content": content, "sources": final["sources"],
